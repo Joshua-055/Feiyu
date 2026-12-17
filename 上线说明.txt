@@ -19,5 +19,5 @@
   再打开 http://localhost:8000
 - 配对用的是 PeerJS 的免费公共服务器，比赛数据由两台设备直接互传。
   学校或公司网络可能会挡住，连不上时换手机热点试试。
-- sounds.wav 里的击球声来自 SoundDino，公开宣传或商用前请先确认授权。
+- sounds.wav 里的击球声来自 SoundDino，公开宣传或商用前请先确认授权；鞋底和脚步声来自 BigSoundBank（CC0）。
 - 使用的开源项目：three.js（MIT）、PeerJS（MIT）、MakeHuman 人体模型（CC0）。

@@ -70,6 +70,12 @@ const PZ={
  sv4:[0,-.04,-.17, .28,.12,0, .42,.18,-.02, -.02,1.46,-.66, -.35,.72,-.6, -.44,1.04,.12, .75,-.5,-.1, .14,.3,-.5, -.08,-.32,-.2],
  sv5:[0,-.02,-.17, .45,.06,0, .68,.08,0, -.3,1.6,-.4, -.62,.45,.6, -.42,1.0,.16, .7,-.4,-.5, .13,.28,-.35, -.08,-.32,-.2],
  svl:[.01,-.07,-.15, .08,.18,0, .1,.28,0, .2,1.08,-.78, .05,.35,-.93, -.42,1.06,-.02, .75,-.5,.2, .15,.32,-.6, -.08,-.32,-.25],
+ // 捡球：弓步下蹲，左手扶膝；起身；左手托球；伸左手接球
+ pk0:[.06,-.43,-.02, -.1,.5,0, -.16,1.02,.02, 0,0,0, 0,0,0, -.25,.6,-.3, .8,.15,.5, .2,-.36,-.1, -.17,.4,.35],
+ pk1:[.04,-.18,-.02, -.06,.18,0, -.08,.46,0, 0,0,0, 0,0,0, -.26,1.0,-.42, .8,-.2,.4, .18,-.26,-.1, -.16,.3,.3],
+ pk2:[0,-.05,0, 0,.05,0, .04,.16,0, 0,0,0, 0,0,0, -.24,1.08,-.46, .8,-.35,.4, .16,-.14,-.12, -.15,.16,.22],
+ carry:[0,-.02,0, 0,.03,0, .02,.07,0, .42,.92,-.06, .48,-.5,-.72, -.25,1.08,-.4, .5,-.25,.8, .13,-.03,-.15, -.13,.05,.2],
+ catch:[0,-.05,-.02, 0,.06,0, -.06,.12,0, .42,.95,-.06, .48,-.46,-.74, -.2,1.34,-.46, .5,-.25,.8, .15,.06,-.2, -.14,-.1,.1],
  walk:[0,-.012,0, 0,.02,0, 0,.05,0, .4,.9,-.05, .5,-.5,-.7, -.3,.87,-.03, .5,-.25,.8, .07,0,-.08, -.07,0,.08],
  ready:[0,-.17,.04, -.05,.2,0, -.06,.42,0, .4,1.12,-.44, -.05,.86,-.5, -.46,1.02,-.4, .7,-.65,.25, .37,-.06,-.45, -.37,.06,.45],
  // 启动步落地：双脚大幅分开，上身挺直，两臂张开
@@ -251,7 +257,8 @@ function make(idx,par,rcol,print){
    for(const[a,b,rr,k]of SL.slice(0,2)){ // 右前臂、左前臂
     let q=capD(P_('fa1R').clone().lerp(H_,.35),H_,a,b),l=q.n.length()||1e-4,need=rr+.035-l;if(need>0)H_.addScaledVector(q.n,need/l*(.5+q.s*.5));
     q=capD(P_('fa1L').clone().lerp(L_,.35),L_,a,b);l=q.n.length()||1e-4;need=rr+.03-l;if(need>0)L_.addScaledVector(q.n,need/l*(.5+q.s*.5))}
-   if(!o.free&&st.z<2.2){const tz=st.z+H_.z+D.z*.6;if(tz<.06&&H_.y+D.y*.6<1.62){D.z+=(.06-tz)/.6;D.normalize()}}}
+   if(!o.free&&st.z<2.2){const pm=st.mode==='pick'||st.mode==='carry'||st.mode==='relax'||st.wk,m_=pm?.19:.06,ty=H_.y+D.y*.6,tz=st.z+H_.z+D.z*.6;if(pm&&ty>.6&&st.z+H_.z<.16)H_.z+=.16-st.z-H_.z;if(pm?tz<m_&&ty>.6&&ty<1.7:tz<.06&&ty<1.62){if(pm)D.z+=(m_-tz)/.6;else D.z+=(.06-tz)/.6;D.normalize()}}}
+  {const tip=H_.y+st.y+D.y*.603;if(tip<.004){D.y+=(.004-tip)/.603;D.normalize()}}
   const ease=(v,a,b)=>{const t=sub(a,b);if(t.length()>.45)t.setLength(.45);v.lerp(t,1-Math.exp(-dt*(t.length()>v.length()?42:11)))};ease(av.h,H_,h0);ease(av.r,D,d0);ease(av.l,L_,l0);
   c[9]+=av.h.x*w;c[10]+=av.h.y*w/hs;c[11]+=av.h.z*w;c[12]=d0.x+av.r.x*w;c[13]=d0.y+av.r.y*w;c[14]=d0.z+av.r.z*w;c[15]+=av.l.x;c[16]+=av.l.y/hs;c[17]+=av.l.z};
  /* 触球姿势：让拍面中心正好到球的位置 */
@@ -282,6 +289,10 @@ function make(idx,par,rcol,print){
   if(t==='s'||t==='sb'){const f=t==='s'?PZ.sf:PZ.sbf;return[[0,sn],[.07,f],[.26,f]]}if(t==='bl')return[[0,sn],[.07,PZ.blf],[.28,PZ.blf]];return[[0,sn],[.06,PZ.lf1],[.16,PZ.lf2],[.3,PZ.lf2]]}
  const SR=V(.1,-.5,-.86),serveK=(C,kind)=>{const c=contact(PZ.sv3,C,SR.clone());return[[-.66,PZ.sv0],[-.4,PZ.sv1],[-.15,PZ.sv2],[0,c],...(kind==='drop'?[[.12,PZ.svl],[.4,PZ.svl]]:[[.08,PZ.sv4],[.22,PZ.sv5],[.5,PZ.sv5]])]};
  let lnK=null,lnT=0,keys0=null;const off=new Float32Array(N),vof=new Float32Array(N),line=(K,t)=>{lnK=K;lnT=t;return keys0=keys(K,t)};
+ /* 用球拍铲球。C：球在面向坐标里的位置。拍头先贴地滑到球下，再放平托起，往上一挑给左手 */
+ const PK={touch:.74,under:.94,lift:1.22,dip:1.36,toss:1.48,grab:1.9,end:2.1};o.PK=PK;
+ const pickK=C=>{const at=(b,x,y,z,r)=>{const c=PZ[b].slice(),d=V(...r).normalize();c[HX]=x-d.x*o.L;c[HX+1]=(y-d.y*o.L)/hs;c[HX+2]=z-d.z*o.L;c[RX]=d.x;c[RX+1]=d.y;c[RX+2]=d.z;return c},S=[.16,-.6,-.78],lv2=[-.1,.04,-1],u=V(...S).normalize(),b=Math.hypot(u.x,u.z),fx=u.x/b,fz=u.z/b,lo=-u.y*.141+.006,bx=C.x,bz=C.z,cx=clamp(bx*.5,.14,.24);
+  return[[0,at('pk0',bx-fx*.42+.07,.24,bz-fz*.42,S)],[.46,at('pk0',bx-fx*.36,.15,bz-fz*.36,S)],[PK.touch,at('pk0',bx-fx*.16,lo,bz-fz*.16,S)],[PK.under,at('pk0',bx+fx*.0,lo+.008,bz+fz*.0,S)],[PK.lift,at('pk1',cx,.84,-.7,lv2)],[PK.dip,at('pk2',cx,.84,-.72,lv2)],[PK.toss,at('pk2',cx,1.02,-.72,lv2)],[PK.toss+.1,at('pk2',cx+.04,1.02,-.7,[0,-.1,-1])],[PK.grab,PZ.carry],[PK.end,PZ.carry]]};
  const HOP=.3;o.split=()=>{if(o.since>.45||o.since==null){o.hop=HOP;o.since=0}};
  /* 鱼跃：tc 秒后触球；C 为局部触球点（可为空=扑空） */
  const rotY=(c,w)=>{const a=c.slice(),cs=Math.cos(w),sn=Math.sin(w),q=(i,j)=>{const x=c[i],z=c[j];a[i]=x*cs+z*sn;a[j]=-x*sn+z*cs};q(0,2);q(HX,HX+2);q(RX,RX+2);q(15,17);q(18,20);q(21,22);q(24,25);a[3]+=w;a[6]+=w;return a};
@@ -294,9 +305,11 @@ function make(idx,par,rcol,print){
  /* 每帧更新。st: {x,z,y,vx,vz（都已换到面向坐标）, mode, C(局部触球点), ttc, commit, kind} */
  o.update=(dt,st)=>{
   const ts=st.ts||1;if(o.dv){o.t+=dt;dive(dt*ts,st);return}o.t+=dt;if(o.fol<0&&!(o.ty&&st.commit)){o.zone=st.zone;o.bh=st.zone==='bhr'}const sp=Math.hypot(st.vx,st.vz),m=clamp(sp/4,0,1);let tg,rate=15;
-  const wk=!!st.wk&&sp>.3;{o.wy=o.wy||0;let d=(st.wk?(sp>.3?Math.atan2(-st.vx,-st.vz):o.wy):0)-o.wy;d=Math.atan2(Math.sin(d),Math.cos(d));if(st.mode==='play'&&!st.wk&&st.ttc!=null)o.wy*=Math.exp(-dt*16);else{o.wv=(o.wv||0)+(clamp(d*9,-6.5,6.5)-(o.wv||0))*(1-Math.exp(-dt*14));o.wy+=o.wv*dt}if(o.wy>Math.PI)o.wy-=2*Math.PI;if(o.wy<-Math.PI)o.wy+=2*Math.PI}
+  const wk=!!st.wk&&sp>.3;{o.wy=o.wy||0;let d=(st.wk?(sp>.3?Math.atan2(-st.vx,-st.vz):o.wy):st.face||0)-o.wy;d=Math.atan2(Math.sin(d),Math.cos(d));if(st.mode==='play'&&!st.wk&&st.ttc!=null)o.wy*=Math.exp(-dt*16);else{o.wv=(o.wv||0)+(clamp(d*9,-6.5,6.5)-(o.wv||0))*(1-Math.exp(-dt*14));o.wy+=o.wv*dt}if(o.wy>Math.PI)o.wy-=2*Math.PI;if(o.wy<-Math.PI)o.wy+=2*Math.PI}
   const cw=Math.cos(o.wy),sw_=Math.sin(o.wy),rot=(x,z)=>[x*cw+z*sw_,-x*sw_+z*cw];if(wk){const[a,b]=rot(0,-6);o.look.set(a,1.45,b)}
   if(o.fol>=0){o.fol+=o.shot.ty==='J'?dt*ts:dt;tg=line(o.K,o.fol);if(o.fol>o.K[o.K.length-1][0])o.fol=-1}
+  else if(st.mode==='pick'){if(!o.pkK||o.pkC!==st.pkC){o.pkC=st.pkC;o.pkK=pickK(st.pkC)}tg=line(o.pkK,st.pkt)}
+  else if(st.mode==='carry'||st.mode==='catch'){tg=PZ[st.mode];rate=11}
   else if(st.mode==='serve'){tg=PZ.sv0;if(st.ttc!=null){const K=serveK(st.C,st.kind);refine(K[3][1],st.C);tg=line(K,-st.ttc)}}
   else if(st.jp!=null){const u=st.jp;tg=u<.09?PZ.j0:keys([[.09,PZ.j0],[.17,PZ.j1],[.27,PZ.j2],[.6,PZ.j2]],u);rate=30;o.ty='J'}
   else if(st.C&&st.ttc!=null){if(!st.commit)o.ty=null;const ty=o.ty||(st.jump&&(st.commit||st.jp!=null)?'J':type(st.C,st.kind));if(st.commit)o.ty=ty;const ks=swing(st.C,st.kind,ty),lead=ks[0][0];
@@ -305,20 +318,20 @@ function make(idx,par,rcol,print){
    else if(st.ttc<(ty==='B'?.62:ty==='o'?.6:.45)){let lowr=0;const u=clamp(1-st.ttc/(ty==='o'?.6:ty==='B'?.62:.45),0,1),A_=ks[0][1],B_=ks[1][1],w=u*u*(ty==='o'?.34:.2);tg=A_.map((v,i)=>mix(v,B_[i],w));if((ty==='l'||ty==='b'||ty==='bl')&&st.C.y<1.1){const k=clamp((.2-st.ttc)/.14,0,1)*.9;if(k>0){const c=ks[ks.length-1][1];tg=tg.map((v,i)=>mix(v,c[i],k));lowr=1}}if(ty==='o'){const s=V(-.16,1.46,-.18),d=sub(V(o.look.x,o.look.y/hs,o.look.z),s).normalize().multiplyScalar(.54);tg[15]=mix(tg[15],s.x+d.x,.75);tg[16]=mix(tg[16],s.y+d.y,.75);tg[17]=mix(tg[17],s.z+d.z,.75);tg[1]+=-.03*Math.sin(u*Math.PI)}if(st.ttc<.07&&o.hz)tg=o.hz.slice();else o.hz=tg.slice();rate=lowr?24:17}
    else tg=st.zone==='bhr'?PZ.bback:st.zone==='fore'?PZ.back:st.zone==='head'?HB:st.zone==='front'?(ty==='b'||ty==='bl'?PZ.bfwd:PZ.fwd):st.zone==='side'?(st.C.x<0?PZ.bfwd:PZ.def):st.def?PZ.def:PZ.ready}
   else tg=st.mode==='win'?(o.rnd>.5?PZ.win:PZ.win2):st.mode==='lose'?PZ.lose:st.mode==='relax'?(sp>.5?PZ.relax:st.tired>.3?PZ.gasp:o.rnd>.66?PZ.str:o.rnd>.36?PZ.wipe:PZ.relax):st.chg&&st.vz<-.8?PZ.chg:(st.dist||0)>1.9&&sp>1.2?PZ.jog:PZ.ready;if(st.mode!==o.lm){o.lm=st.mode;o.rnd=Math.random()}if(st.mode==='win'||st.mode==='lose'||st.mode==='relax')rate=8;
-  if(st.wk&&o.fol<0&&st.mode!=='win'&&st.mode!=='lose'){tg=PZ.walk;rate=9}
+  if(st.wk&&o.fol<0&&st.mode!=='win'&&st.mode!=='lose'){tg=PZ.walk;rate=9;if(st.mode==='carry'){tg=tg.slice();tg[15]=-.27;tg[16]=1.04;tg[17]=-.36}}
   if(st.mode==='play'&&!st.wk&&o.fol<0&&!st.commit&&(o.hop>0||o.since<HOP+.07)){const g=tg;tg=PZ.split;if(st.hd&&st.ttc!=null&&st.ttc<.45){tg=tg.slice();for(let i=3;i<21;i++)tg[i]=g[i]}}
-  tg=tg.slice();if(o.zone==='front'&&o.hop<=0&&(o.fol>=0?o.shot.ty!=='o'&&o.shot.ty!=='J'&&o.shot.ty!=='sv':st.C&&st.ttc<.36&&o.ty!=='o'&&st.C.y<1.85*hs)){const bh=o.fol>=0?o.shot.ty==='b'||o.shot.ty==='bl':st.C.x<-.12;tg[21]=bh?-.02:.2;tg[22]=-.7;tg[23]=bh?.3:-.12;tg[24]=bh?-.24:-.16;tg[25]=.52;tg[26]=.85;tg[1]=Math.min(tg[1],-.34);tg[2]=-.1}const idle=!st.wk&&o.fol<0&&!(st.C&&(st.commit||st.ttc<.46))&&st.mode!=='serve',trav=st.zone&&st.zone!=='mid'&&st.C;
+  tg=tg.slice();if(o.zone==='front'&&o.hop<=0&&(o.fol>=0?o.shot.ty!=='o'&&o.shot.ty!=='J'&&o.shot.ty!=='sv':st.C&&st.ttc<.36&&o.ty!=='o'&&st.C.y<1.85*hs)){const bh=o.fol>=0?o.shot.ty==='b'||o.shot.ty==='bl':st.C.x<-.12;tg[21]=bh?-.02:.2;tg[22]=-.7;tg[23]=bh?.3:-.12;tg[24]=bh?-.24:-.16;tg[25]=.52;tg[26]=.85;tg[1]=Math.min(tg[1],-.34);tg[2]=-.1}const idle=!st.wk&&o.fol<0&&!(st.C&&(st.commit||st.ttc<.46))&&st.mode!=='serve'&&st.mode!=='pick',trav=st.zone&&st.zone!=='mid'&&st.C;
   if(idle){ // 跑动时的转身、倾斜和重心起伏
    const ph=Math.atan2(-st.vx,-st.vz),bk=Math.abs(ph)>1.75,rec=o.back>0,yw=trav?0:m*(bk?0:clamp(ph,-1.2,1.2)*.5);tg[3]+=yw;tg[6]+=yw*.75;tg[5]+=st.vx*.028;tg[8]+=st.vx*.042;tg[7]+=-st.vz*.035;
    if(st.mode==='play'){tg[1]+=(Math.abs(Math.sin(o.t*8))-.5)*.035*(1-m);tg[HX+1]+=Math.sin(o.t*5.5)*.008}
    if(st.mode==='win'){const b=Math.sin(o.t*13);tg[16]+=b*.07;tg[1]+=Math.abs(b)*.03}
    if(st.mode==='relax'||st.mode==='lose'){const q=foot.L.lz-foot.R.lz||0;tg[17]+=q*.35*m*1.6;tg[HX+2]-=q*.3*m;tg[1]+=Math.sin(o.t*2)*.004}
    else if(m>.3&&!trav){const q=foot.L.lz-foot.R.lz||0;tg[17]+=clamp(q*.4,-.3,.3);tg[HX+2]-=clamp(q*.25,-.2,.2)}}
-  if(wk){const L_=o.sl||.6,f=s=>(foot[s].x-st.x)*st.vx/sp+(foot[s].z-st.z)*st.vz/sp,q=clamp((f('L')-f('R'))/L_,-1,1)*clamp(sp/1.3,.3,1.15);o.gq=mix(o.gq||0,q,1-Math.exp(-dt*18));const g_=o.gq;tg[HX+2]-=g_*.19;tg[HX+1]+=Math.abs(g_)*.03;tg[17]+=g_*.25;tg[16]+=Math.abs(g_)*.04;tg[3]-=g_*.12;tg[6]+=g_*.13;tg[5]+=0;rate=14}
+  if(wk){const L_=o.sl||.6,f=s=>(foot[s].x-st.x)*st.vx/sp+(foot[s].z-st.z)*st.vz/sp,q=clamp((f('L')-f('R'))/L_,-1,1)*clamp(sp/1.3,.3,1.15);o.gq=mix(o.gq||0,q,1-Math.exp(-dt*18));const g_=o.gq;tg[HX+2]-=g_*.19;tg[HX+1]+=Math.abs(g_)*.03;if(st.mode!=='carry'){tg[17]+=g_*.25;tg[16]+=Math.abs(g_)*.04}tg[3]-=g_*.12;tg[6]+=g_*.13;tg[5]+=0;rate=14}
   // 分腿垫步
   o.since=(o.since||0)+dt;let spl=0;if(o.hop>0){o.hop-=dt;const u=1-o.hop/HOP;spl=u;if(u<.3)tg[1]+=.06;else if(u<.7)tg[1]+=.12}
   if(o.cush>0){o.cush-=dt;const u=1-o.cush/.3;tg[1]-=.2*Math.sin(Math.PI*Math.min(1,u*1.15));tg[7]+=.1}
-  const sw=o.fol>=0||st.commit||st.mode==='serve'&&st.ttc!=null;if(sw){const id=o.fol>=0?2:1;if(o.sid!==id){o.sid=id;const b=lnK?keys(lnK,lnT+dt):tg;for(let i=0;i<N;i++){const p=tg[i]-(b[i]-(lnK?keys0[i]:tg[i]));off[i]=cur[i]-p;vof[i]=clamp(vl[i]-(tg[i]-p)/dt,-14,14)}}const w=o.fol>=0?26:Math.max(26,6.5/Math.max(st.ttc==null?.2:st.ttc,.02));o.wd=o.sid===2?26:Math.min(90,w);for(let i=0;i<N;i++){const e=Math.exp(-o.wd*dt),q=(vof[i]+o.wd*off[i])*dt;off[i]=(off[i]+q)*e;vof[i]=(vof[i]-o.wd*q)*e;const c=tg[i]+off[i];vl[i]=(c-cur[i])/dt;cur[i]=c}}else{o.sid=0;spring(dt,tg,rate*1.35,rate*1.75,rate*1.5)}
+  const sw=o.fol>=0||st.commit||st.mode==='pick'||st.mode==='serve'&&st.ttc!=null;if(sw){const id=o.fol>=0?2:st.mode==='pick'?3:1;if(o.sid!==id){o.sid=id;const b=lnK?keys(lnK,lnT+dt):tg;for(let i=0;i<N;i++){const p=tg[i]-(b[i]-(lnK?keys0[i]:tg[i]));off[i]=cur[i]-p;vof[i]=clamp(vl[i]-(tg[i]-p)/dt,-14,14)}}const w=o.fol>=0?26:st.mode==='pick'?11:Math.max(26,6.5/Math.max(st.ttc==null?.2:st.ttc,.02));o.wd=o.sid===2?26:Math.min(90,w);for(let i=0;i<N;i++){const e=Math.exp(-o.wd*dt),q=(vof[i]+o.wd*off[i])*dt;off[i]=(off[i]+q)*e;vof[i]=(vof[i]-o.wd*q)*e;const c=tg[i]+off[i];vl[i]=(c-cur[i])/dt;cur[i]=c}}else{o.sid=0;spring(dt,tg,rate*1.35,rate*1.75,rate*1.5)}
   {const l=Math.hypot(cur[12],cur[13],cur[14]);if(l<.35){cur[12]+=.12;cur[13]+=.05}else if(l<.8||l>1.25){cur[12]/=l;cur[13]/=l;cur[14]/=l}}
   if(o.snapNow){refine(o.snapNow,o.snapC);for(let i=0;i<15;i++){const lim=i<3?.06:i<9?.15:i<12?.32:.9;cur[i]+=clamp(o.snapNow[i]-cur[i],-lim,lim)}o.snapNow=null}
   // 脚步：脚踩住地面不滑动，重心离开后才迈步
@@ -378,7 +391,7 @@ function make(idx,par,rcol,print){
   if(hopY>0)cur[1]=Math.min(cur[1],.0);
   const ci=cur.slice();ci[1]+=hopY+o.bob;if(air&&o.fol<0&&o.ty!=='J')ci[7]-=.16;
   if(Math.abs(o.wy)>.001){for(const i of[0,9,12,15,18]){const[a,b]=rot(ci[i],ci[i+2]);ci[i]=a;ci[i+2]=b}ci[3]+=o.wy;ci[6]+=o.wy}{const[a,b]=rot(-.6,.35);o.poleL=V(a,-.75,b)}
-  avoid(ci,dt,st);o.solve(ci,dt*60);swoosh(dt)};
+  avoid(ci,dt,st);if(!o.dv){const l=Math.hypot(ci[12],ci[13],ci[14])||1,tp=ci[10]*hs+st.y+ci[13]/l*.603;if(tp<.004)ci[10]+=(.004-tp)/hs}o.solve(ci,dt*60);swoosh(dt)};
  o.strike=(C,kind,serve)=>{if(o.dv){o.dv.C=C.clone();o.snapC=C.clone();o.shot={kind,ty:'D'};return}const ty=serve?'sv':o.ty||type(C,kind);o.ty=null;const ks=serve?null:swing(C,kind,ty);o.snapNow=serve?contact(PZ.sv3,C,SR.clone()):ks[ks.length-1][1];o.snap=o.snapNow;o.snapC=C.clone();o.shot={kind:serve&&kind==='drop'?'drop':kind,ty};o.K=serve?serveK(C,kind).map((k,i)=>i===3?[0,o.snapNow]:k):[...ks.slice(0,-1),...follow(o.snapNow,o.shot)];o.fol=0;o.sid=1};
  return o}
 return{make,PZ}};
