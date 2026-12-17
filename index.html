@@ -72,7 +72,7 @@ fieldset button[aria-pressed=true]{background:#f3faf6;color:#10272c;font-weight:
 #alt{display:flex;gap:8px;margin-top:8px}#alt button{flex:1;background:#1a4650;border-radius:8px}
 summary{margin-top:14px;min-height:36px;cursor:pointer;color:var(--dim);font-size:15px}
 #drills{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}#drills[hidden]{display:none}#drills button{background:#1a4650;border-radius:8px;padding:8px 10px;text-align:left;line-height:1.35}#drills small{display:block;color:var(--dim);font-size:13px}
-#tip{position:fixed;left:50%;top:60px;transform:translateX(-50%);max-width:min(560px,calc(100vw - 32px));background:var(--panel);border-radius:8px;padding:8px 16px;text-align:center;font-size:15px;pointer-events:none}#tip b{color:#ffd9a0}@media(max-width:640px){#tip{top:146px;width:calc(100vw - 32px)}}
+#tip{position:fixed;left:50%;top:60px;transform:translateX(-50%);max-width:min(560px,calc(100vw - 32px));background:var(--panel);border-radius:8px;padding:8px 16px;text-align:center;font-size:15px;pointer-events:none}body:has(#tip:not([hidden])) #msg{margin-top:64px}#tip b{color:#ffd9a0}@media(max-width:640px){#tip{top:146px;width:calc(100vw - 32px)}}
 #film{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s}#film.on{opacity:1}#film::before,#film::after{content:'';position:absolute;left:0;right:0;height:9vh;background:#05090b}#film::before{top:0}#film::after{bottom:0}#film span{position:absolute;left:24px;top:calc(9vh + 14px);font-size:20px;font-weight:700;text-shadow:0 1px 4px #000}#film small{position:absolute;right:24px;bottom:calc(9vh + 14px);font-size:14px;text-shadow:0 1px 4px #000}
 #nb{width:100%;margin-top:8px;background:#f3faf6;color:#10272c;font-weight:600;border-radius:8px;min-height:48px}#room{margin-top:14px}#room label{display:block;font-size:14px;color:var(--dim);flex:1}#room input{display:block;width:100%;margin-top:5px;min-height:46px;border:0;border-radius:8px;padding:0 12px;background:#1a4650;color:var(--ink);font:18px inherit;font-size:18px}#room input:focus-visible{outline:2px solid #2ee6c8}#mk{width:100%;margin-top:14px;min-height:52px;border-radius:8px;background:var(--me);color:#10272c;font-size:18px;font-weight:700}#jf{display:flex;gap:8px;align-items:flex-end;margin-top:18px}#jn{min-height:46px;padding:0 20px;border-radius:8px;background:#1a4650}#rw:not([hidden]){display:grid;justify-items:center;gap:4px;margin-top:18px}#rw b{font:700 60px/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;user-select:text}#cp{background:#1a4650;border-radius:8px;padding:10px 18px;margin-top:8px}
 #lag{position:fixed;right:14px;top:66px;font-size:13px;color:var(--dim);text-shadow:0 1px 3px #0c2329;pointer-events:none}
@@ -93,6 +93,7 @@ summary{margin-top:14px;min-height:36px;cursor:pointer;color:var(--dim);font-siz
  <fieldset id="fa"><legend>辅助走位（不按方向键时自动跑向落点）</legend><button data-v="1">开</button><button data-v="0">关</button></fieldset>
  <fieldset id="fx"><legend>击球操作</legend><button data-v="1">按住再放开</button><button data-v="0">按一下</button></fieldset>
  <fieldset id="fc"><legend>击球时机提示</legend><button data-v="1">开</button><button data-v="0">关</button></fieldset>
+ <fieldset id="fg"><legend>蓄满提示音</legend><button data-v="1">开</button><button data-v="0">关</button></fieldset>
  <fieldset id="fr"><legend>精彩回放</legend><button data-v="1">开</button><button data-v="0">关</button></fieldset>
  <fieldset id="fq"><legend>画质（觉得卡就调低）</legend><button data-v="1">低</button><button data-v="2">中</button><button data-v="3">高</button></fieldset></details></div>
  <div id="drills" hidden></div>
@@ -110,7 +111,7 @@ summary{margin-top:14px;min-height:36px;cursor:pointer;color:var(--dim);font-siz
 </div></main>
 
 <script src="three.min.js"></script><script src="peerjs.min.js"></script>
-<script src="human.js"></script><script src="sound.js"></script>
+<script src="human.js?v=19"></script><script src="sound.js?v=19"></script>
 <script>
 (async()=>{
 const $=i=>document.getElementById(i),T=window.THREE;
@@ -123,7 +124,7 @@ const R=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),V=(x=0,y=0,z=0)=>ne
 const gauss=()=>(R()+R()+R()+R()-2)*.87;
 
 /* ---------- 设置 ---------- */
-let cfg={ctl:1,hn:0,nd:1,nn:'',d:0,p:11,a:1,m:0,cup:0,snd:1,c:1,rp:1,sty:0,q:matchMedia('(pointer:coarse)').matches?2:3};
+let cfg={beep:0,ctl:1,hn:0,nd:1,nn:'',d:0,p:11,a:1,m:0,cup:0,snd:1,c:1,rp:1,sty:0,q:matchMedia('(pointer:coarse)').matches?2:3};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('feiyu')||'{}'))}catch(e){}
 const STY=[{n:'均衡型',ag:1,pc:.67,fr:.42,bz:3.7,sp:1,ms:1},{n:'进攻型',ag:1.7,pc:.5,fr:.35,bz:3.4,sp:1.02,ms:1.15},{n:'防守型',ag:.35,pc:.86,fr:.22,bz:4.2,sp:1.08,ms:.6},{n:'网前型',ag:.8,pc:.32,fr:.68,bz:3.1,sp:1.03,ms:1}];
 /* 锦标赛：三轮，对手一轮比一轮强；只有这里算体力 */
@@ -356,6 +357,21 @@ function serve(p,kind,ax){const sh=kind==='drop',bx=-p.x>0?1:-1; // 对角发球
  const tx=bx*clamp(1.25+ax*bx*.95+gauss()*.12,.2,2.45),c=hold(p);
  st.isServe=true;st.ph='rally';launch(p,sh?'drop':'clear',tx,sh?2.35+R()*.15:6.15+gauss()*.12,60,sh?.14:.5,c);sHit(p,sh?.08:.34);$('msg').classList.remove('on');if(p===me)chip(sh?'网前发球':'高远发球')}
 function toss(p,kind,ax){if(p.srvT>0)return;if(p===me&&!(here(me)&&here(op))){p.srvQ=kind;return}p.srvQ=null;p.srvT=TOSS*lv().ts;p.srvA=[kind,ax];p.rel=null;if(nt()&&p===me)wire({t:'toss',k:kind==='drop'?1:0})}
+/* 瞄准：按住后方向键只管落点。ax 左右，ay 远近（上=远） */
+const tdOf=(kind,hi,ay)=>kind==='clear'?6+ay*(ay>0?.3:1.3):kind==='smash'?(hi?4.4+1.25*ay:5.2+.75*ay):hi?2+.9*ay:1.35+ay*(ay>0?.9:.3);
+const smV=(hi,ch,L)=>hi?66*(.64+.36*ch):34*(.8+.2*ch);
+/* 杀球太近网会压不下去，自动往后挪到打得到的地方 */
+function aimTd(kind,c,ax,ay,ch,vm){const hi=c.y>1.9;let td=tdOf(kind,hi,ay);if(kind==='smash')for(;td<6;td+=.25){const v=solve('smash',c,ax*2.1,-td,vm||smV(hi,ch),.14);if(v.y<.4*Math.hypot(v.x,v.z))break}else if(kind==='clear')td*=.82+.18*ch;return td}
+const aimR=add(new T.RingGeometry(.74,1,44),new T.MeshBasicMaterial({color:'#ffa53a',transparent:true,opacity:1,depthWrite:false,depthTest:false,fog:false}),0,.021),aimD=add(new T.CircleGeometry(1,44),new T.MeshBasicMaterial({color:'#ffa53a',transparent:true,opacity:.3,depthWrite:false,depthTest:false,fog:false}),0,.02);for(const m of[aimR,aimD]){m.rotation.x=-Math.PI/2;m.visible=false}
+const tgt=add(new T.RingGeometry(.8,1,44),new T.MeshBasicMaterial({color:'#2ee6c8',transparent:true,opacity:.85,depthWrite:false}),0,.019);tgt.rotation.x=-Math.PI/2;tgt.visible=false;
+const aimOn=()=>hd()&&!!me.hold&&st.last===op&&st.ph==='rally'&&!st.net&&!me.dive;
+let aimT=0,aimZ=0;
+function aiming(dt){const h=me.hold;tgt.visible=!!(st.prac&&st.tgt)&&st.ph!=='pdone';if(tgt.visible)tgt.position.set(st.tgt.x,.019,st.tgt.z);
+ if(aimOn()){const i=input();h.ax=h.ax||0;h.ay=h.ay||0;if(Math.hypot(stick.x,stick.y)>.15){h.ax=clamp(stick.x*1.15,-1,1);h.ay=clamp(-stick.y*1.15,-1,1)}else{h.ax=clamp(h.ax+i.x*dt*6,-1,1);h.ay=clamp(h.ay-i.y*dt*6,-1,1)}
+  const n=ideal(),P=st.path;if(n!=null&&P[n*3+2]>.05){aimT-=dt;const ch=clamp(h.t/.4,0,1),c=t2.set(P[n*3],P[n*3+1],P[n*3+2]).clone();if(aimT<=0||h.k!==aimR.k){aimT=.05;aimR.k=h.k;aimZ=-aimTd(h.k,c,h.ax,h.ay,ch)}
+   const x=h.ax*2.1,r_=.4+.5*(1-ch),k=aimR.visible?1-Math.exp(-dt*24):1;aimR.position.x+=(x-aimR.position.x)*k;aimR.position.z+=(aimZ-aimR.position.z)*k;const z=aimR.scale.x+(r_-aimR.scale.x)*k;aimR.scale.setScalar(z);aimR.visible=true;aimR.material.opacity=1;aimD.material.opacity=.3}}
+ else if(aimR.visible){const keep=st.ph==='rally'&&(me.wind>0||st.last===me)&&st.kindHit!==false&&!h;if(st.ph!=='rally'||!keep){aimR.material.opacity-=dt*3;aimD.material.opacity-=dt*.6}if(aimR.material.opacity<=0||st.demo)aimR.visible=false}
+ aimD.visible=aimR.visible&&aimD.material.opacity>0;aimD.position.x=aimR.position.x;aimD.position.z=aimR.position.z;aimD.scale.setScalar(aimR.scale.x*.86)}
 /* 判定：时机 × 站位。2 好球，1 普通球，0 机会球，-1 失误 */
 const jumpAt=(p,t)=>{if(p.jmp===1){const u=t-(p.jt||0);return u>0?Math.max(0,JV*u-.5*G*u*u):0}return p.y>0||p.vy>0?Math.max(0,p.y+p.vy*t-.5*G*t*t):0};
 const topY=(p,t)=>Math.min(3.05,2.63+(p.jmp?jumpAt(p,t):0));
@@ -379,20 +395,21 @@ function hit(p,kind,ax,ay,q,dv){ // q: 0 勉强 1 一般 2 完美
  const g=human&&!dv?p.gr||{g:0,gt:0,gp:0,th:9}:null,jh=p.y>.12&&p.jmp,f_=fat(p),bk=p.h.zone==='bhr'||p.cq&&p.cq.zone==='bhr';if(g)q=g.g;const lq=human&&!dv,miss=lq&&q<0,ch=lq?(p.pw==null?1:p.pw):1;if(lq)q=Math.max(0,q);
  const wk=p===op&&!st.demo&&!nt()&&!dv&&st.fine&&R()<[.42,.38,.3][Math.max(0,LV.indexOf(L))];
  const sig=human?[.4,.3,.1][q]:L.sig*(1+Math.max(0,d-.8));let td,max=60,mg,name;
- if(kind==='smash'){td=clamp(4.4+ay*1.2,2.8,5.9);max=hi?(human?[40,54,66][q]*(.64+.36*ch)*(.94+R()*.12)*(jh?1.12+.3*Math.min(.5,p.y):1):L.smash*(.9+R()*.2))*(bk?.68:1)*(1-.3*f_):(human?[25,30,34][q]*(.8+.2*ch):30);mg=.1+gauss()*(q===2?.02:.05)+(lq?[.45,.1,0][q]:0);name=hi?(jh?'跳杀':'杀球'):'平抽';if(!hi)td=5.2}
- else if(kind==='clear'){td=6+ay*.9;td=Math.min(td,6.25);mg=.5;if(lq){td*=[.56,.83,1][q]*(.82+.18*ch);mg+=[1.3,.3,0][q]}if(wk){td=3.3+R()*.7;mg=1.5}name=hi?'高远球':'挑球'}
- else{td=hi?2+ay*.4:1.35+ay*.3;mg=.15+gauss()*(q===2?.03:.07);if(lq){td+=[1.5,.6,0][q];mg+=[.85,.28,0][q]}if(wk){td=2.6+R()*.5;mg=.9}name=hi?'吊球':Math.abs(p.z)<3?'网前小球':'放网'}
+ if(kind==='smash'){td=lq?tdOf(kind,hi,ay):clamp(4.4+ay*1.2,2.8,5.9);max=hi?(human?[40,54,66][q]*(.64+.36*ch)*(.94+R()*.12)*(jh?1.12+.3*Math.min(.5,p.y):1):L.smash*(.9+R()*.2))*(bk?.68:1)*(1-.3*f_):(human?[25,30,34][q]*(.8+.2*ch):30);mg=.1+gauss()*(q===2?.02:.05)+(lq?[.45,.1,0][q]:0);name=hi?(jh?'跳杀':'杀球'):'平抽';if(lq)td=aimTd(kind,c,ax,ay,ch,max);else if(!hi)td=5.2}
+ else if(kind==='clear'){td=lq?tdOf(kind,hi,ay):Math.min(6+ay*.9,6.25);mg=.5;if(lq){td*=[.56,.83,1][q]*(.82+.18*ch);mg+=[1.3,.3,0][q]}if(wk){td=3.3+R()*.7;mg=1.5}name=hi?'高远球':'挑球'}
+ else{td=lq?tdOf(kind,hi,ay):hi?2+ay*.4:1.35+ay*.3;mg=.15+gauss()*(q===2?.03:.07);if(lq){td+=[1.5,.6,0][q];mg+=[.85,.28,0][q]}if(wk){td=2.6+R()*.5;mg=.9}name=hi?'吊球':Math.abs(p.z)<3?'网前小球':'放网'}
  // 决定这一拍成不成
  let bad='',why='',v0=null;const deep=c.z*p.s>3.9;
  if(dv){if(deep){bad='net';why='后场鱼跃，力量不够过网'}else{td=2.6+R()*1.9;if(R()<.12)bad='net'}}
  else if(miss||lq&&q===0&&R()>.92){bad=kind==='drop'&&R()<.75||R()<.5?'net':'out';why=g.gp<g.gt?'步伐没到位':'放'.slice(0,hd()?1:0)+(g.e<0?'早了 ':'晚了 ')+Math.abs(g.e).toFixed(2)+' 秒'}
  if(bad==='net')v0=netify(solve(kind,c,ax*2,-p.s*td,max,Math.max(mg,.1)),c,kind==='smash');
  else if(bad==='out'){const wide=R()<.4;v0=solve(kind==='drop'?'clear':kind,c,wide?(R()<.5?-1:1)*(2.95+R()*.5):ax*1.8,-p.s*(wide?5:7.15+R()*.6),max,.4)}
- else if(human||dv){for(let i=0;i<7;i++){const e=1-i/7,v=solve(kind,c,clamp(ax*2.1+gauss()*sig*e,-2.3,2.3)*(i>4?.5:1),-p.s*clamp(td+gauss()*sig*e,1.1,6.2),max,Math.max(.08,mg)+i*.06);if(good(v,c,p.s)){v0=v;break}}if(!v0){for(const[t_,m_]of[[5.6,.5],[5,.7],[5.6,1],[4.5,1],[5,1.6],[4,1.6],[5,2.4],[3.5,2.4]]){v0=solve('clear',c,c.x*.3,-p.s*t_,60,m_);if(good(v0,c,p.s))break}}}
+ else if(human||dv){for(let i=0;i<7;i++){const e=1-i/7,v=solve(kind,c,clamp(ax*2.1+gauss()*sig*e,-2.3,2.3)*(i>4?.5:1),-p.s*clamp(td+gauss()*sig*e,1,6.35),max,Math.max(.08,mg)+i*.06);if(good(v,c,p.s)){v0=v;break}}if(!v0){for(const[t_,m_]of[[5.6,.5],[5,.7],[5.6,1],[4.5,1],[5,1.6],[4,1.6],[5,2.4],[3.5,2.4]]){v0=solve('clear',c,c.x*.3,-p.s*t_,60,m_);if(good(v0,c,p.s))break}}}
  if(p===me){st.gift=lq&&!bad&&q===0&&kind!=='smash';st.fine=lq&&!bad&&q===2&&ch>.8}else st.gift=st.fine=false;
  p.sg=kind==='smash'&&hi&&!bad?1.6:0;
  spend(p,dv?.03:kind==='smash'?(hi?.022:.01):.007);
  st.isServe=false;const was=ball.v.length(),k=launch(p,kind,ax*2.15+gauss()*sig,td+gauss()*sig,max,mg,c,q,v0),pw=clamp(k/255,.04,1);REC.ev.push({t:ct,p,ty:p.h.shot&&p.h.shot.ty,k2:kind,k:kind==='drop'?'h0':pw>.8?'h3':pw>.48?'h2':'h1'});if(REC.ev.length>8)REC.ev.shift();if(p===me)st.kindHit={k:kind,dv,j:jh,ty:p.h.shot&&p.h.shot.ty,why,q,ch};sHit(p,kind==='drop'?Math.min(pw,.12):pw);
+ if(lq&&kind==='smash'&&hi&&!bad&&q===2&&ch>.8&&!still){st.kick=1;if(!nt())st.stop=.05}
  if(kind==='smash'&&hi){if(!still)st.shake=.12*pw;tm.color.set('#ff8b6b')}else tm.color.set('#fff');
  {const ty=p.h.shot&&p.h.shot.ty;if(ty==='B'||ty==='b'||ty==='bl'||ty==='sb')name='反手'+name;else if(ty==='k'&&kind!=='drop')name='网前扑球';else if(ty==='o'&&p.h.zone==='head')name='头顶'+name}
  if(dv)name=bad?'鱼跃没救成':'鱼跃救球！';if(human){if(kind==='smash'&&!bad)st.top=Math.max(st.top,k);chip(why?name+'失误：'+why:name+(kind==='smash'?' '+Math.round(k)+' km/h':'')+(dv?'':q===2?'　好球':g.gp<g.gt?'　步伐没到位':'　'+(g.e<0?'早了':'晚了')+(q?'一点':'，机会球')),!bad&&kind==='smash'&&hi)}
@@ -441,14 +458,15 @@ function ai(p,dt){if(nt()){remote(p,dt);return}const L=lv(),Y=sty(),foe=other(p)
 function input(){let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+stick.x,y=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+stick.y;const l=Math.hypot(x,y);return l>1?{x:x/l,y:y/l}:{x,y}}
 function press(kind){if(st.demo||st.paused)return;
  if(st.ph==='serve'){if(st.srv===me&&st.t>.5&&!me.dive)toss(me,kind==='dive'||kind==='jump'?'clear':kind,input().x);return}
- if(hd()&&KINDS.includes(kind)){me.hold={k:kind,t:me.hold?me.hold.t*.6:0};return}
+ if(hd()&&KINDS.includes(kind)){me.hold={k:kind,t:me.hold?me.hold.t*.6:0,ax:me.hold?me.hold.ax:0,ay:me.hold?me.hold.ay:0};return}
  if(me.dive)return;if(kind==='dive'){if(st.ph==='rally'&&st.last===op&&!st.net){const i=input();diveAt(me,i.x,i.y)}return}
  if(st.ph!=='rally'||me.lock>0)return;
  if(kind==='jump'){if(me.jmp||me.y>0||me.wind>0||st.last===me)return;if(st.tour&&me.en<.06){chip('体力不够，跳不起来');return}me.jmp=1;me.jt=.09;me.ja=0;me.tj=null;spend(me,.025);return}
  if(st.last===me||me.wind>0)return;swingNow(kind,1)}
 function swingNow(kind,pw){const g=grade(),H_=ht();if(g.e<-.5){if(hd()&&g.e>-1.2)chip('放太早了，再按住一次');return}me.gr=g;me.pw=pw;me.hT=H_*lv().ts;me.kind=kind;me.wind=(H_+Math.max(0,-g.e)+.3)*lv().ts;fl={t:.32,c:CC[g.g]||CX,r:cueR.scale.x};me.age=0;me.near=0;me.cq=me.est;me.sw=0}
 /* 放开才挥拍。按住的时间决定力量：0.4 秒满，空中更快 */
-function release(kind){const h=me.hold;if(!h||h.k!==kind)return;me.hold=null;if(st.demo||st.paused||st.ph!=='rally'||st.net||me.dive||me.lock>0||st.last===me||me.wind>0)return;swingNow(kind,clamp(h.t/.4,0,1))}
+function release(kind){const h=me.hold;if(!h||h.k!==kind)return;me.hold=null;if(st.demo||st.paused||st.ph!=='rally'||st.net||me.dive||me.lock>0||st.last===me||me.wind>0)return;const i=input(),q_=h.t<.2; // 快速点一下：直接用当下的方向
+ me.ax=q_&&Math.abs(i.x)>.1?i.x:h.ax||0;me.ay=q_&&Math.abs(i.y)>.1?-i.y:h.ay||0;swingNow(kind,clamp(h.t/.4,0,1))}
 /* 鱼跃救球：往球最近的可触点扑出去；扑到自动挑高，扑空要花时间爬起来 */
 function diveAt(p,ax,ay){if(p.dive||p.y>0||st.ph!=='rally'||st.last===p)return false;const P=st.path,s=p.s;let b=null;
  for(let n=st.step+18;n<st.step+84&&n*3<P.length;n++){const y=P[n*3+1],z=P[n*3+2];if(z*s<.3||y>1.15||y<.1)continue;const t=(n-st.step)*DT,d=Math.hypot(P[n*3]-p.x,z-p.z),need=Math.max(0,d-1.0),v=need/t;if(v<=5.2){const q=Math.abs(y-.5)+v*.12;if(!b||q<b.q)b={n,t,v,q,x:P[n*3],z,y}}}
@@ -457,18 +475,19 @@ function diveAt(p,ax,ay){if(p.dive||p.y>0||st.ph!=='rally'||st.last===p)return f
 function diveStep(p,dt){const D=p.dive;D.t+=dt;const u=D.t-D.tc,v=u<0?D.v:D.v*.55*Math.exp(-u*5);p.vx=D.dx*v;p.vz=D.dz*v;
  if(u>=0&&!D.hit){D.hit=1;snd('st',.5,{x:p.x,far:p.s<0?.7:0,rv:.5});const c=ball.p,d=Math.hypot(c.x-p.x,c.z-p.z);if(D.n&&st.ph==='rally'&&st.last!==p&&!st.net&&d<1.45&&c.y>.06&&c.y<1.6&&c.z*p.s>.02){hit(p,'clear',clamp((D.ax||(R()*1.2-.6))*.8+gauss()*.3,-1,1),-.55-R()*.9,0,1);if(p===me)st.saves=(st.saves||0)+1}}
  if(u>1.1){p.dive=null;p.lock=0}}
-function human(dt){const p=me,i=input();p.lock=Math.max(0,(p.lock||0)-dt);if(st.ph==='serve'){if(p.srvQ&&st.srv===p&&here(me)&&here(op)&&!p.dive)toss(p,p.srvQ,i.x);return}
- const SP=4.7*(1-.3*fat(p))*(p.hold&&p.hold.t>.4&&st.last===op?.86:1),m=Math.hypot(i.x,i.y);
+function human(dt){const p=me,aim_=aimOn(),i=aim_?{x:0,y:0}:input();p.lock=Math.max(0,(p.lock||0)-dt);if(st.ph==='serve'){if(p.srvQ&&st.srv===p&&here(me)&&here(op)&&!p.dive)toss(p,p.srvQ,i.x);return}
+ const SP=4.7*(1-.3*fat(p)),m=Math.hypot(i.x,i.y);
  if(p.y>.02&&p.jmp){const k=1-Math.exp(-dt*3);p.vx+=(i.x*2-p.vx)*k;p.vz+=(i.y*2-p.vz)*k}
  else if(m>.15){const k=1-Math.exp(-dt*9);p.vx+=(i.x*SP-p.vx)*k;p.vz+=(i.y*SP-p.vz)*k;p.plan=null}
  else if(+cfg.a&&st.ph==='rally'){if(st.last===op&&!st.net){if(st.step*DT>.12){p.plan=p.plan||plan(p,SP*.8,0);if(p.plan)walk(p,p.plan.x,p.plan.z,pace(p,p.plan,SP*.85),dt)}else walk(p,p.x,p.z,0,dt)}else st.step*DT<(p.jl?.5:.2)?walk(p,p.x,p.z,0,dt):walk(p,0,p.sg>0?3:3.8,(p.sg>0?3.9:3)*(1-.3*fat(p)),dt)}
+ else if(aim_&&p.est&&Math.hypot(p.est.x-p.x,p.est.z-p.z)<1.1)walk(p,p.est.x,p.est.z,SP*.75,dt); // 没开辅助走位：只帮最后一小步
  else walk(p,p.x,p.z,0,dt);
  if(p.jmp){p.ja+=dt;if(p.jmp===1){p.jt-=dt;if(p.jt<=0){p.jmp=2;p.vy=JV*(1-.18*fat(p))}}else if(p.y<=0&&p.vy<=0){p.jmp=0;p.lock=.14}}
  if(st.last===op&&!st.net&&!p.inN&&st.ph==='rally'){const c=ball.p;if(c.z>.05&&c.y>.1&&c.y<topOf(p)&&Math.hypot(c.x-p.x,c.z-p.z)<1.2)p.inN=st.step}
  if(p.wind>0&&st.last===op&&!st.net&&st.ph==='rally'){p.age+=dt;const c=ball.p,d=Math.hypot(c.x-p.x,c.z-p.z),top=topOf(p);
   if(d<1.22&&c.y<top+.4)p.near=1;if(!p.jmp&&p.cq&&(p.cq.zone==='head'||p.cq.zone==='fore')&&c.y>1.95&&c.y<3&&d<1.2&&p.y<=0&&p.vy<=0&&ball.v.y<0)p.vy=1.45;
   if(c.z>.02&&d<(p.near?1.36:1.22)&&c.y>.08&&c.y<top){const n=Math.min(st.path.length/3-1,st.step+3)*3,P=st.path; // 正常等挥拍到位；球快没机会了才提前触球
-   if(p.age>=(p.hT||SWING)||Math.hypot(P[n]-p.x,P[n+2]-p.z)>1.36||P[n+2]<.04||P[n+1]<.1)hit(p,p.kind,i.x,i.y,d>1.1?0:p.age<(p.jmp?.6:.25)?2:1)}
+   if(p.age>=(p.hT||SWING)||Math.hypot(P[n]-p.x,P[n+2]-p.z)>1.36||P[n+2]<.04||P[n+1]<.1)hit(p,p.kind,hd()?p.ax||0:i.x,hd()?p.ay||0:-i.y,d>1.1?0:p.age<(p.jmp?.6:.25)?2:1)}
   else if(p.wind<=DT*1.5){p.lock=.3;chip('挥空了：'+(p.gr&&p.gr.gp<1?'步伐没到位':hd()?'放早了':'按早了'))}}}
 function reachIn(p,dt){const e=p._e;if(p.dive||!e||!e.pre&&(!e.commit||p.wind<=0))return;const C=e.C,lo=C.y<1.5,q=e.q,sd=q&&q.zone==='side',gx=C.x-(q&&(!lo||sd)?q.off:lo?.28:.18),gz=C.z+(q&&(!lo||sd)?q.back:lo?.7:.2),d=Math.hypot(gx,gz);if(d<.08||e.pre&&d>.7)return;const v=Math.min(4.2,d/Math.max(e.ttc,.05)),k=1-Math.exp(-dt*24);p.vx+=(gx/d*v*p.s-p.vx)*k;p.vz+=(gz/d*v*p.s-p.vz)*k}
 function body(p,dt){reachIn(p,dt);p.x=clamp(p.x+p.vx*dt,-3.9,3.9);p.z=clamp((p.z+p.vz*dt)*p.s,.42,7.9)*p.s;if(p.vy||p.y>0){p.y+=p.vy*dt;p.vy-=G*dt;if(p.y<=0){p.y=0;p.vy=0}}}
@@ -521,13 +540,14 @@ const DR=[{n:'高远球',k:'J',d:'把球打到对方底线',t:()=>ac('J','，把
  {n:'鱼跃救球',k:'I',d:'够不到的球扑出去救',t:'球太远、跑不到时，头上出现 <b>鱼跃</b> 就按 <b>I</b> 扑救（手机按“鱼跃”）。后场鱼跃力量不够，救不过网',ok:e=>e.dv,f:()=>['smash',st.side*(1.95+R()*.35),2.4+R()*.5,30],at:()=>[-st.side*1.15,3.3]},
  {n:'跳杀',k:'空格 + K',d:'先起跳，再扣下去',t:()=>'出现 <b>空格 起跳</b> 时按 <b>空格</b>，人到空中'+ac('K','。空中蓄力更快'),ok:e=>e.k==='smash'&&e.j,f:()=>['clear',R()*1.4-.7,4.2+R()*.6]},
  {n:'反手',k:'J / L / K',d:'左侧来球用反手',t:()=>'球会到你左边，跑到位后'+ac('J 或 L','，会自动用反手打'),ok:e=>e.ty==='B'||e.ty==='b'||e.ty==='bl'||e.ty==='sb',f:()=>R()<.4?['smash',-1.5-R()*.5,4.2,32]:['drop',-1.7-R()*.4,1.6+R()*.5],at:()=>[.2,3.6]},
- {n:'按住和放开',k:'J',d:'最基本的击球操作',t:()=>hd()?'球飞过来时<b>按住 J</b>，内圈填满就是力量满了；外圈缩到<b>重合</b>时<b>放开</b>':ac('J'),ok:e=>e.k==='clear'&&e.q>0&&e.ch>.95,no:'再准一点，而且内圈要先填满',f:()=>['clear',R()*1-.5,4.6+R()*.5]}];
-const TUT=[8,0,2,1,6,7,4,5];
+ {n:'按住和放开',k:'J',d:'最基本的击球操作',t:()=>hd()?'球飞过来时<b>按住 J</b>，内圈填满就是力量满了；外圈缩到<b>重合</b>时<b>放开</b>':ac('J'),ok:e=>e.k==='clear'&&e.q>0&&e.ch>.95,no:'再准一点，而且内圈要先填满',f:()=>['clear',R()*1-.5,4.6+R()*.5]},
+ {n:'瞄准落点',k:'J / K / L',d:'把球打进青色圈',t:()=>hd()?'按住时，<b>方向键</b>移动橙色圈选落点，对准<b>青色圈</b>再放开。后场的圈用 <b>J</b>，网前的圈用 <b>L</b>':'击球瞬间按着<b>方向键</b>，把球打进<b>青色圈</b>',ok:()=>st.tgt&&Math.hypot(ball.p.x-st.tgt.x,ball.p.z-st.tgt.z)<1.05,no:'没打进青色圈',f:()=>{const g=[[1.6,-5.7],[-1.6,-5.7],[1.6,-2],[-1.6,-2]][R()*4|0];st.tgt={x:g[0],z:g[1]};return['clear',R()*1-.5,4.6+R()*.4]}}];
+const TUT=[8,0,9,2,1,6,7,4,5];
 function practice(i,tut){audio();Object.assign(st,{demo:false,paused:false,over:false,sm:0,so:0,srv:op,best:0,top:0,win:0,half:1,tour:null,prac:{i,tut:tut?1:0,step:0,ok:0}});$('opn').textContent='已喂球';play(true);document.activeElement?.blur();tip();feed()}
 function tip(){const p=st.prac,d=DR[p.i],t=$('tip');t.hidden=false;t.innerHTML=(p.tut?`第 ${p.step+1} / ${TUT.length} 课：${d.n}（${p.ok} / 3）<br>`:`${d.n}　`)+(d.t.call?d.t():d.t)}
-function feed(){st.ph='feed';st.t=0;st.net=false;st.last=null;st.rally=2;st.isServe=false;ring.visible=false;tp.length=0;st.side=R()<.5?-1:1;[me.tx,me.tz]=DR[st.prac.i].at?DR[st.prac.i].at():[0,3.9];op.tx=0;op.tz=-3.6;me.plan=op.plan=me.est=op.est=null;op.wind=me.wind=0;st.kindHit=null;board()}
+function feed(){st.tgt=null;st.ph='feed';st.t=0;st.net=false;st.last=null;st.rally=2;st.isServe=false;ring.visible=false;tp.length=0;st.side=R()<.5?-1:1;[me.tx,me.tz]=DR[st.prac.i].at?DR[st.prac.i].at():[0,3.9];op.tx=0;op.tz=-3.6;me.plan=op.plan=me.est=op.est=null;op.wind=me.wind=0;st.kindHit=null;board()}
 function feedStep(dt){for(const p of[me,op])if(!p.dive)walk(p,p.tx,p.tz,3.4,dt);ball.p.copy(held(op));ball.v.set(0,-.001,2);if(st.t>1.25&&!me.dive){const[k,x,td,mx]=DR[st.prac.i].f();st.ph='rally';st.so++;board();launch(op,k,x,td,mx||60,k==='clear'?1.2:.3,V(op.x-.15,k==='smash'?2.35:k==='drop'?1.1:1.2,op.z+.6),1);sHit(op,k==='drop'?.1:k==='smash'?.7:.4)}}
-function pracLand(h,ok){const p=st.prac,d=DR[p.i],e=st.kindHit,good=h===me&&ok&&e&&d.ok(e);if(good){st.sm++;p.ok++;crowdCheer(.7)}say(good?['好球！','漂亮！','就是这样！'][R()*3|0]:h!==me?'没接到':!ok?(st.net?'下网了':'出界了'):'球路不对',good?'':h!==me?me.hold?'放开按键才会挥拍':hd()?'按住，外圈重合再放开':'等外圈重合再按':!ok?e&&e.why||'':ok?e&&e.k==='clear'&&d.no||'这一课要用 '+d.k+' 键':'',900);board();st.ph='pdone';st.t=0;
+function pracLand(h,ok){const p=st.prac,d=DR[p.i],e=st.kindHit,good=h===me&&ok&&e&&d.ok(e);if(good){st.sm++;p.ok++;crowdCheer(.7)}say(good?['好球！','漂亮！','就是这样！'][R()*3|0]:h!==me?'没接到':!ok?(st.net?'下网了':'出界了'):'球路不对',good?'':h!==me?me.hold?'放开按键才会挥拍':hd()?'按住，外圈重合再放开':'等外圈重合再按':!ok?e&&e.why||'':ok?(st.tgt||e&&e.k==='clear')&&d.no||'这一课要用 '+d.k+' 键':'',900);board();st.ph='pdone';st.t=0;
  if(p.tut&&p.ok>=3){p.step++;p.ok=0;if(p.step>=TUT.length){setTimeout(()=>{if(st.prac){home();menu('教学完成','基本动作都会了，去打一场吧。','开始比赛')}},1200);return}p.i=TUT[p.step];setTimeout(()=>{if(st.prac){say('过关！','下一课：'+DR[p.i].n,1600);tip()}},950);st.t=-1.2}tip()}
 
 /* ---------- 镜头与循环 ---------- */
@@ -537,6 +557,7 @@ addEventListener('resize',()=>{size();setEnds(!!st.flip)});size();setEnds(false)
 function camera(dt){const as=W/H,tall=clamp((1.35-as)/.9,0,1);let x,y,z;
  if(st.demo){ang+=still?0:dt*.07;const r=12.2+tall*5;x=Math.sin(ang+.6)*r*.62;z=Math.cos(Math.sin(ang)*.5)*r;y=4.2+tall;cam.fov=40+tall*14;look.set(as>1?-1.6:0,.8+(as>1?0:-1.2),0)}
  else{cx+=(me.x*.28-cx)*(1-Math.exp(-dt*3));up+=((st.ph==='rally'?clamp(ball.p.y-2.8,0,4):0)-up)*(1-Math.exp(-dt*6));x=cx;y=5+tall*2;z=13.6+tall*2.2;cam.fov=40+tall*20;look.set(cx*.6,.75-(coarse?tall*1.9:tall*.4)+up*.62,-.6)}
+ if(st.kick>.01&&!st.demo){cam.fov*=1-.055*st.kick;st.kick*=Math.exp(-dt*8)}
  cam.updateProjectionMatrix();st.shake*=Math.exp(-dt*9);cam.position.set(x+(R()-.5)*st.shake,y+(R()-.5)*st.shake,z);cam.lookAt(look)}
 /* 画质：低=无倒影、观众减半；中=标准；高=地板倒影 */
 const RT=new T.WebGLRenderTarget(960,540,{type:T.HalfFloatType}),rc=new T.PerspectiveCamera();FL.tR.value=RT.texture;rc.layers.set(1);let rfOn=false;
@@ -549,14 +570,15 @@ let slowT=0,avg=16;function watch(ms){avg+=(ms-avg)*.05;if(!cfg.qm&&+cfg.q>1&&av
 let acc=0,lt=0,ct=0;const p_wind=p=>p.wind>0;
 function frame(dt,draw=true){if(NW.on)netIn();
  if(rp){if(!st.paused){ct+=dt;CU.uT.value=ct;netStep(dt);playReplay(dt)}if(draw)render();return}
- if(!st.paused){if(me.hold)me.hold.t+=dt*(me.y>.02?1.8:1);acc+=dt*lv().ts;while(acc>=DT){step(DT);acc-=DT}
+ const rdt=dt;if(!st.paused&&st.stop>0){st.stop-=dt;dt*=.05}
+ if(!st.paused){if(me.hold){const h=me.hold,w=h.t;h.t+=dt*(me.y>.02?1.8:1);if(w<.4&&h.t>=.4&&+cfg.beep&&(st.ph==='rally'||st.ph==='feed'))snd('cg',.11,{x:me.x,rv:.1})}aiming(dt);acc+=dt*lv().ts;while(acc>=DT){step(DT);acc-=DT}
   const d=dt*lv().ts;pose(me,dt);pose(op,dt);soft(me,dt);soft(op,dt);
   for(const p of[me,op])if(p.hitC){p.h.g.updateMatrixWorld();bOff.copy(p.h.g.localToWorld(p.h.head.clone()).sub(p.hitC));if(bOff.length()>1.1)bOff.setLength(1.1);if(tp.length)tp.unshift(p.hitC.clone().add(bOff));p.hitC=null}if(p_wind(me))me.wind-=d;if(p_wind(op))op.wind-=d;
   ct+=dt;CU.uT.value=ct;CU.uC.value=Math.max(0,CU.uC.value-dt*(st.ph==='rally'?.6:.26));if(!still)ribbon.offset.x=ct*.02;officials(dt);
   ring.scale.setScalar(1+Math.sin(ct*9)*.1);if(rp)return;if(st.ph==='rally'||st.ph==='point'&&st.t<1){ball.g.position.copy(ball.p);record(dt)}}
  if(st.tour){$('e0').style.transform=`scaleX(${me.en})`;$('e1').style.transform=`scaleX(${op.en})`;$('e0').style.background=me.en<.25?'#ff4b45':me.en<.5?'#ffd23f':'#2ee6c8';$('e1').style.background=op.en<.25?'#ff4b45':op.en<.5?'#ffd23f':'#2ee6c8'}
  if(nt())netOut(dt);
- camera(dt);netStep(dt);drawBall(dt);if(draw)render()}
+ camera(rdt);netStep(dt);drawBall(dt);if(draw)render()}
 let errN=0;function loop(t){if(lt)watch(Math.min(200,t-lt));const dt=Math.min(.05,(t-lt)/1000||0);lt=t;requestAnimationFrame(loop);try{frame(dt);errN=0}catch(e){console.error(e);if(++errN===3&&!NW.on&&!st.paused&&!st.over&&!st.prac)try{rp=null;me.dive=op.dive=null;setup()}catch(_){}}}
 
 /* ---------- 联机 ---------- */
@@ -613,14 +635,14 @@ addEventListener('pagehide',()=>{if(NW.on)wire({t:'bye'})});
 /* ---------- 菜单 ---------- */
 function pick(id,k){const bs=[...$(id).querySelectorAll('button')],r=()=>bs.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===+cfg[k]));bs.forEach(b=>b.onclick=()=>{cfg[k]=+b.dataset.v;save();r()});r()}
 function modeUI(){const c=+cfg.m===1;$('fd').hidden=$('fs').hidden=c;$('cup').hidden=!c;$('cup').innerHTML=CUP.map((q,i)=>`<li class="${i===cfg.cup?'now':i>cfg.cup?'no':''}"><span>${q.t}　${q.n}</span><span>${i<cfg.cup?'已过关':STY[q.s].n+'，'+LV[q.d].n}</span></li>`).join('');if(st.demo&&!$('opts').hidden){$('go').textContent=c?'开始'+CUP[cfg.cup].t:'开始比赛'}}
-cfg.np=cfg.np||11;pick('fnd','nd');pick('fnp','np');pick('fm','m');$('fm').addEventListener('click',modeUI);pick('fd','d');pick('fp','p');pick('fa','a');pick('fs','sty');pick('fc','c');pick('fx','ctl');const ctlUI=()=>{$('how').textContent=(k=>hd()?`按住${k}架拍，球到击球点、外圈和内圈重合时放开。`:`球到击球点、外圈和内圈重合时按${k}。`)(coarse?'击球按钮':' J / K / L ')+'青色是好球，黄色普通，红色会给对手机会，差太多才失误。击球瞬间按着方向可以控制落点。';$('kh').textContent=hd()?'按住架拍，放开击球：':''};$('fx').addEventListener('click',ctlUI);ctlUI();pick('fr','rp');pick('fq','q');$('fq').addEventListener('click',()=>{cfg.qm=1;save();quality()});
+cfg.np=cfg.np||11;pick('fnd','nd');pick('fnp','np');pick('fm','m');$('fm').addEventListener('click',modeUI);pick('fd','d');pick('fp','p');pick('fa','a');pick('fs','sty');pick('fc','c');pick('fx','ctl');pick('fg','beep');const ctlUI=()=>{$('how').textContent=(k=>hd()?`按住${k}架拍，球到击球点、外圈和内圈重合时放开。`:`球到击球点、外圈和内圈重合时按${k}。`)(coarse?'击球按钮':' J / K / L ')+'青色是好球，黄色普通，红色会给对手机会，差太多才失误。'+(hd()?'按住时，方向键移动橙色圈来选落点。':'击球瞬间按着方向可以控制落点。');$('kh').textContent=hd()?'按住瞄准，放开击球：':''};$('fx').addEventListener('click',ctlUI);ctlUI();pick('fr','rp');pick('fq','q');$('fq').addEventListener('click',()=>{cfg.qm=1;save();quality()});
 const play=on=>{$('msg').style.visibility='';$('menu').hidden=on;$('hud').hidden=$('keys').hidden=$('touch').hidden=!on;$('en').hidden=!on||!st.tour};
 function menu(t,p,go,o={}){$('mt').textContent=t;$('mp').textContent=p;$('go').textContent=go;$('quit').hidden=!o.quit;$('opts').hidden=$('alt').hidden=!!o.quit;$('drills').hidden=true;$('go').hidden=false;$('stats').hidden=!o.stats;$('ask').hidden=$('room').hidden=true;$('nb').hidden=!window.Peer||!!o.quit;$('how').hidden=false;$('en').hidden=true;$('menu').hidden=false;$('touch').hidden=true;if(!o.quit)modeUI();$('msg').style.visibility='hidden';$('go').focus({preventScroll:true})}
 function ask(){$('mt').textContent='辅助走位？';$('mp').textContent='第一场比赛前选一次，之后可以在“更多设置”里改。';$('opts').hidden=$('alt').hidden=$('go').hidden=$('how').hidden=$('stats').hidden=$('nb').hidden=$('room').hidden=true;$('ask').hidden=false;$('ask').querySelector('button').focus({preventScroll:true})}
 $('ask').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg.a=+b.dataset.v;cfg.asked=1;save();pick('fa','a');start()};
-function start(srv){if(NW.on&&!srv){NW.me=1;wire({t:'re'});$('mp').textContent='等 '+NW.name+' 按“再来一局”…';if(NW.host&&NW.op)netGo();return}if(!cfg.asked&&!NW.on){ask();return}audio();cfg.hn=(cfg.hn||0)+1;save();me.hold=null;me.en=op.en=1;Object.assign(st,{tour:!NW.on&&+cfg.m===1?CUP[cfg.cup]:null,demo:false,paused:false,over:false,sm:0,so:0,srv:srv||(R()<.5?me:op),best:0,top:0,win:0,saves:0,half:0,prac:null});setEnds(false);REC.f.length=REC.ev.length=0;$('tip').hidden=!(hd()&&cfg.hn<3);$('tip').innerHTML='新操作：对手打过来时<b>按住</b>'+(coarse?'击球按钮':' J / K / L ')+'架拍，空中的外圈缩到重合时<b>放开</b>';$('opn').textContent=NW.on?NW.name:st.tour?st.tour.n:LV[cfg.d].n+' · '+STY[cfg.sty].n;play(true);setup();document.activeElement?.blur();ump.act([['right',.9],['left',.9]]);crowdCheer(.8);setTimeout(()=>speak('比赛开始，零比零'),150);if(st.srv===op)say('对手发球','看白圈，那是球的落点')}
+function start(srv){if(NW.on&&!srv){NW.me=1;wire({t:'re'});$('mp').textContent='等 '+NW.name+' 按“再来一局”…';if(NW.host&&NW.op)netGo();return}if(!cfg.asked&&!NW.on){ask();return}audio();cfg.hn=(cfg.hn||0)+1;save();me.hold=null;me.en=op.en=1;Object.assign(st,{tour:!NW.on&&+cfg.m===1?CUP[cfg.cup]:null,demo:false,paused:false,over:false,sm:0,so:0,srv:srv||(R()<.5?me:op),best:0,top:0,win:0,saves:0,half:0,prac:null});setEnds(false);REC.f.length=REC.ev.length=0;$('tip').hidden=!(hd()&&cfg.hn<3);$('tip').innerHTML='新操作：对手打过来时<b>按住</b>'+(coarse?'击球按钮':' J / K / L ')+'架拍，空中的外圈缩到重合时<b>放开</b>。按住时用方向键选落点（橙色圈）';$('opn').textContent=NW.on?NW.name:st.tour?st.tour.n:LV[cfg.d].n+' · '+STY[cfg.sty].n;play(true);setup();document.activeElement?.blur();ump.act([['right',.9],['left',.9]]);crowdCheer(.8);setTimeout(()=>speak('比赛开始，零比零'),150);if(st.srv===op)say('对手发球','看白圈，那是球的落点')}
 function pause(on,far){if(st.demo||st.ph==='over')return;st.paused=on;me.hold=null;if(NW.on&&!far)wire({t:'pause',on:on?1:0});A.pause(on);try{on&&speechSynthesis.cancel()}catch(e){}$('quit').textContent=st.prac?'结束练习，回到主菜单':'结束这场，回到主菜单';if(on)menu('暂停中',st.prac?DR[st.prac.i].n+'练习，成功 '+st.sm+' 次':`你 ${st.sm} : ${st.so} ${NW.on?NW.name:'对手'}`,st.prac?'继续练习':'继续比赛',{quit:1});else{audio();play(true);document.activeElement?.blur()}}
-function home(){if(NW.on){wire({t:'bye'});netOff()}else if(NW.peer)netOff();A.pause(false);if(rp){rp=null;ball.g.scale.setScalar(2.1);fill.intensity=0;nearG.visible=false;blob.visible=true;$('film').classList.remove('on')}Object.assign(st,{demo:true,paused:false,over:false,sm:0,so:0,srv:me,prac:null,tour:null});$('tip').hidden=true;$('fade').classList.remove('on');me.leg=op.leg=0;play(false);$('msg').classList.remove('on');$('chip').className='';setup();menu('飞羽对决','3D 羽毛球单打。跑到位，看准时机挥拍。','开始比赛')}
+function home(){if(NW.on){wire({t:'bye'});netOff()}else if(NW.peer)netOff();A.pause(false);if(rp){rp=null;ball.g.scale.setScalar(2.1);fill.intensity=0;nearG.visible=false;blob.visible=true;$('film').classList.remove('on')}Object.assign(st,{demo:true,paused:false,over:false,sm:0,so:0,srv:me,prac:null,tour:null,tgt:null});$('tip').hidden=true;$('fade').classList.remove('on');me.leg=op.leg=0;play(false);$('msg').classList.remove('on');$('chip').className='';setup();menu('飞羽对决','3D 羽毛球单打。跑到位，看准时机挥拍。','开始比赛')}
 function finish(){const w=st.sm>st.so,s=[st.sm,st.so];$('stats').innerHTML=[[st.best,'最长回合（拍）'],[Math.round(st.top)||'–','最快杀球 km/h'],[st.win,'主动得分'],[st.saves||0,'鱼跃救球']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
  const tr=st.tour;let cup='';if(tr){if(w){cfg.cup++;cup=cfg.cup>=CUP.length?'champ':'next';if(cup==='champ')cfg.cup=0}else{cfg.cup=0;cup='lost'}save()}
  if(NW.on){Object.assign(st,{demo:true,over:false,sm:0,so:0});play(false);$('msg').classList.remove('on');$('chip').className='';setup();menu(w?'你赢了！':NW.name+' 赢了',`${s[0]} : ${s[1]}，对手是${NW.name}。`,'再来一局',{stats:1,quit:1});$('quit').textContent='离开房间';if(NW.op)$('mp').textContent=NW.name+' 想再来一局。';return}
