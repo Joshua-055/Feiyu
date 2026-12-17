@@ -37,7 +37,7 @@ const S={
 root.SND=S;
 /* 播放器 */
 const REAL={"h0":[[0.0,0.621],[0.651,0.621],[1.302,0.621],[1.953,0.621],[2.604,0.621],[3.255,0.621]],"h1":[[3.906,0.621],[4.557,0.621],[5.208,0.621],[5.859,0.621],[6.51,0.621],[7.161,0.621]],"h2":[[7.812,0.621],[8.463,0.621],[9.114,0.621],[9.765,0.621],[10.416,0.621]],"h3":[[11.067,0.621],[11.718,0.621],[12.369,0.621],[13.02,0.621],[13.671,0.621]],"sq":[[14.322,0.21363],[14.56563,0.16872],[14.76434,0.11384],[14.90819,0.11884],[15.05703,0.14628],[15.23331,0.11134],[15.37466,0.18369],[15.58834,0.12881],[15.74716,0.15875],[15.93591,0.14628],[16.11219,0.16125],[16.30344,0.16872]],"st":[[16.50216,0.16137],[16.69353,0.16137],[16.88491,0.16137],[17.07628,0.16137],[17.26766,0.16137],[17.45903,0.16137],[17.65041,0.16137],[17.84178,0.16137]]};
-root.makeAudio=()=>{let real=null;const file=fetch('sounds.wav?v=26').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);let ac,out,wet,amb,B={},on=true,ready=false,ag;const last={};
+root.makeAudio=()=>{let real=null;const file=fetch('sounds.wav?v=27').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);let ac,out,wet,amb,B={},on=true,ready=false,ag;const last={};
  const A={get ok(){return ready},get real(){return !!real},peek(){return[ac,out]},
   start(){if(ac){if(ac.state==='suspended')ac.resume().catch(()=>{});return}
    try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}ac.resume&&ac.resume().catch(()=>{});
@@ -51,7 +51,7 @@ root.makeAudio=()=>{let real=null;const file=fetch('sounds.wav?v=26').then(r=>r.
    const ms=[];for(let i=0;i<4;i++)jobs.push(()=>ms.push(S.voices(L,6.3,5,'murmur')));jobs.push(()=>{const m=ms[0].slice();for(const x of ms.slice(1))for(let i=0;i<m.length;i++)m[i]+=x[i];norm(m,.8);add('mu',m,L);ag=ac.createGain();ag.gain.value=0;ag.gain.linearRampToValueAtTime(.05,ac.currentTime+2);const lp=ac.createBiquadFilter();lp.frequency.value=1500;ag.connect(lp);lp.connect(out);const w=ac.createGain();w.gain.value=1.6;lp.connect(w).connect(wet);for(const[r,pn]of[[1,-.6],[.87,.6],[1.11,0]]){const s=ac.createBufferSource();s.buffer=B.mu[0];s.loop=true;s.playbackRate.value=r;const p=ac.createStereoPanner?ac.createStereoPanner():ac.createGain();if(p.pan)p.pan.value=pn;s.connect(p).connect(ag);s.start(0,R()*4)}});
    const run=()=>{const t=performance.now();while(jobs.length&&performance.now()-t<9)jobs.shift()();if(jobs.length)setTimeout(run,8)};run()},
   mute(m){on=!m;if(out)out.gain.setTargetAtTime(on?.9:0,ac.currentTime,.03)},
-  hush(h){if(ag)ag.gain.setTargetAtTime(h?.022:.05,ac.currentTime,.5)},
+  hush(h){if(ag)ag.gain.setTargetAtTime(h>1?.008:h?.022:.05,ac.currentTime,.5)},
   pause(p){if(ac)p?ac.suspend().catch(()=>{}):ac.resume().catch(()=>{})},
   /* far 0–1：越远越闷、混响越多 */
   play(k,g=1,{x=0,far=0,rate=1,rv=.5,at=0}={}){const rl=real&&REAL[k];if(!ready||!on||!(rl||B[k]))return;const s=ac.createBufferSource(),v=ac.createGain(),f=ac.createBiquadFilter(),w=ac.createGain(),l=rl||B[k];let n=R()*l.length|0;if(l.length>1&&n===last[k])n=(n+1)%l.length;last[k]=n;s.buffer=rl?real:l[n];s.playbackRate.value=rate*(.97+R()*.06);f.type='lowpass';f.frequency.value=18000-12500*far;v.gain.value=g*(1-.5*far);w.gain.value=(rl?rv*.22:rv)*(1+far); // 录音本身已带球馆回音
