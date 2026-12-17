@@ -39,7 +39,7 @@ const basis=(d,n)=>{const x=V().copy(d).normalize(),y=V().copy(n).addScaledVecto
 const aim=(d0,p0,d,p)=>Q().setFromRotationMatrix(basis(d,p).multiply(basis(d0,p0).transpose()));
 const ypr=(y,p,r)=>Q().setFromEuler(new T.Euler(-p,y,-r,'YXZ'));
 const slerp=(a,b,t)=>Q().slerpQuaternions(a,b,t);
-function ik(a,b,l1,l2,pole){const d=V().subVectors(b,a);let L=d.length();const mx=(l1+l2)*.998;if(L>mx){b=V().copy(a).addScaledVector(d,mx/L);L=mx}d.normalize();const x=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(1e-6,l1*l1-x*x)),n=V().copy(pole).addScaledVector(d,-pole.dot(d)).normalize();return[V().copy(a).addScaledVector(d,x).addScaledVector(n,h),b,n]}
+function ik(a,b,l1,l2,pole,mn=0){const d=V().subVectors(b,a);let L=d.length();const mx=(l1+l2)*.998;if(mn){const k=Math.sqrt(l1*l1+l2*l2-2*l1*l2*Math.cos(mn));if(L<k){if(L<.02)d.set(0,-.3,-1);b=V().copy(a).addScaledVector(d,k/d.length());L=k;d.subVectors(b,a)}}if(L>mx){b=V().copy(a).addScaledVector(d,mx/L);L=mx}d.normalize();const x=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(1e-6,l1*l1-x*x)),n=V().copy(pole).addScaledVector(d,-pole.dot(d)).normalize();return[V().copy(a).addScaledVector(d,x).addScaledVector(n,h),b,n]}
 
 /* ---------- 动作关键姿势 ----------
  骨盆 x y z | 骨盆 转 前倾 侧倾 | 胸 转 前倾 侧倾 | 握拍手 xyz | 拍杆方向 xyz | 左手 xyz | 右肘指向 xyz | 右脚 x z 转 | 左脚 x z 转 */
@@ -63,6 +63,14 @@ const PZ={
  sbhit:[-.14,-.4,-.08, .95,.26,.08, 1.4,.46,.06, 0,0,0, 0,0,0, .1,1.02,.52, .35,-.6,-.7, -.74,-.3,1.5, .54,.22,.9],
  sbf:[-.1,-.36,-.08, .75,.22,.04, 1.0,.36,.02, -.32,1.24,-.62, .2,.9,-.35, -.1,1.04,.5, .6,-.55,-.4, -.72,-.3,1.4, .52,.22,.8],
  chg:[0,-.2,-.03, -.1,.3,0, -.15,.52,0, .36,1.12,-.52, .1,.85,-.45, -.42,1.06,-.3, .7,-.6,.2, .15,0,-.1, -.15,0,.1],
+ sv0:[.02,-.04,.1, -.75,.02,.02, -1.05,.04,.02, .52,1.18,.34, .42,.8,.42, .08,1.26,-.54, .75,-.35,.6, .15,.34,-1.2, -.08,-.32,-.4],
+ sv1:[.05,-.07,.17, -.9,.06,.03, -1.28,.1,.04, .56,1.26,.42, .5,.3,.8, .06,1.32,-.52, .8,-.1,.5, .15,.34,-1.2, -.08,-.32,-.4],
+ sv2:[.03,-.09,.03, -.5,.14,.02, -.72,.26,.05, .46,.84,.2, .3,-.88,.36, -.24,1.18,-.4, .85,-.2,.45, .15,.34,-1.2, -.08,-.32,-.4],
+ sv3:[.02,-.09,-.1, -.02,.2,0, -.05,.3,.03, 0,0,0, 0,0,0, -.44,1.06,-.08, .5,-.1,.85, .15,.34,-.8, -.08,-.32,-.25],
+ sv4:[0,-.04,-.17, .28,.12,0, .42,.18,-.02, -.02,1.46,-.66, -.35,.72,-.6, -.44,1.04,.12, .75,-.5,-.1, .14,.3,-.5, -.08,-.32,-.2],
+ sv5:[0,-.02,-.17, .45,.06,0, .68,.08,0, -.3,1.6,-.4, -.62,.45,.6, -.42,1.0,.16, .7,-.4,-.5, .13,.28,-.35, -.08,-.32,-.2],
+ svl:[.01,-.07,-.15, .08,.18,0, .1,.28,0, .2,1.08,-.78, .05,.35,-.93, -.42,1.06,-.02, .75,-.5,.2, .15,.32,-.6, -.08,-.32,-.25],
+ walk:[0,-.012,0, 0,.02,0, 0,.05,0, .4,.9,-.05, .5,-.5,-.7, -.3,.87,-.03, .5,-.25,.8, .07,0,-.08, -.07,0,.08],
  ready:[0,-.17,.04, -.05,.2,0, -.06,.42,0, .4,1.12,-.44, -.05,.86,-.5, -.46,1.02,-.4, .7,-.65,.25, .37,-.06,-.45, -.37,.06,.45],
  // 启动步落地：双脚大幅分开，上身挺直，两臂张开
  split:[0,-.27,.04, 0,.18,0, 0,.42,0, .46,1.02,-.4, -.1,.6,-.7, -.62,1.06,-.28, .75,-.55,.3, .52,.02,-.7, -.52,.02,.7],
@@ -73,7 +81,7 @@ const PZ={
  fwd:[0,-.17,-.02, -.15,.22,0, -.25,.42,.02, .42,1.12,-.5, .05,.5,-.86, -.7,1.16,.1, .7,-.6,.3, .16,0,-.1, -.15,0,.1],
  // 击球后挺身小跑回中
  jog:[0,-.05,0, 0,.1,0, 0,.2,0, .36,1.04,-.28, -.1,.65,-.75, -.36,1.0,-.22, .55,-.5,.6, .12,0,-.1, -.12,0,.1],
- relax:[0,-.015,0, 0,.02,0, 0,.05,0, .31,.93,-.1, -.12,-.3,-.95, -.29,.88,-.06, .4,-.3,.9, .13,.03,-.2, -.13,-.03,.2],
+ relax:[0,-.015,0, 0,.02,0, 0,.05,0, .37,.94,-.12, .34,-.38,-.86, -.3,.88,-.06, .5,-.3,.8, .13,.03,-.2, -.13,-.03,.2],
  // 架拍：侧身，左手指球，拍举在头侧
  prep:[.07,-.15,.17, -1.2,.0,.08, -1.5,-.1,.2, .42,1.6,.32, -.1,.95,-.3, -.18,1.96,-.46, .75,-.1,.65, .3,.48,-1.5, -.2,-.4,-.7],
  // 引拍：转髋，拍头落到背后
@@ -131,11 +139,11 @@ const PZ={
  serve:[.03,-.05,.06, -.6,.05,.02, -.85,.12,.03, .43,1.06,.2, .5,-.4,.77, -.04,1.1,-.5, .6,-.1,.8, .17,.26,-1.0, -.08,-.28,-.2],
  sload:[.03,-.07,.02, -.35,.08,.02, -.6,.2,.05, .4,.9,.08, .35,-.9,.25, -.06,1.1,-.5, .6,-.1,.8, .17,.26,-.9, -.08,-.28,-.2],
  shit:[.14,-.4,-.02, -.35,.22,-.12, -.5,.42,-.18, 0,0,0, 0,0,0, -.76,1.14,.2, .55,-.75,.4, .88,-.14,-1.25, -.64,.14,-.1],
- win:[0,-.07,0, .15,-.02,0, .2,.0,0, .38,1.02,-.16, .1,-.5,-.86, -.24,1.46,-.42, .5,-.2,.8, .22,.05,-.3, -.22,-.06,.3],
- lose:[0,-.05,0, 0,.1,0, 0,.36,0, .3,.9,-.2, -.1,-.7,-.7, -.27,.86,-.18, .4,-.2,.9, .15,.03,-.2, -.15,-.03,.2]};
+ win:[0,-.07,0, .15,-.02,0, .2,.0,0, .42,1.04,-.2, .36,-.3,-.88, -.26,1.46,-.42, .5,-.2,.8, .22,.05,-.3, -.22,-.06,.3],
+ lose:[0,-.05,0, 0,.1,0, 0,.34,0, .37,.9,-.2, .36,-.5,-.78, -.29,.86,-.18, .5,-.2,.8, .15,.03,-.2, -.15,-.03,.2]};
 const JL=[[-.27,[.12,.1,0,.2,-.11,.02,0,.2]],[-.2,[.11,.2,.02,1.15,-.11,.14,0,1.15]],[-.1,[.17,.46,.36,1.4,-.17,.46,.1,1.2]],[-.015,[.17,.48,.42,1.45,-.2,.5,.13,1.2]],[.055,[.13,.02,.02,.5,-.11,-.04,0,.45]],[.16,[.2,.06,.05,.45,-.09,-.04,0,.4]],[.3,[.44,.28,.16,.5,-.1,-.04,0,.25]]];
 const mixK=(ks,t)=>{if(t<=ks[0][0])return ks[0][1];for(let i=1;i<ks.length;i++)if(t<=ks[i][0]){let u=(t-ks[i-1][0])/(ks[i][0]-ks[i-1][0]);u=u*u*(3-2*u);return ks[i-1][1].map((v,k)=>mix(v,ks[i][1][k],u))}return ks[ks.length-1][1]};
-const HB=PZ.back.slice();HB[3]=-1.3;HB[6]=-1.5;HB[23]=-1.7;HB[26]=-1.1;const N=27,HX=9,RX=12;
+const HB=PZ.back.slice();HB[3]=-1.3;HB[6]=-1.5;HB[23]=-1.7;HB[26]=-1.1;const EL=1.08,WR=2.05,KN=1.05,N=27,HX=9,RX=12;
 function keys(ks,t){const n=ks.length;if(t<=ks[0][0])return ks[0][1];if(t>=ks[n-1][0])return ks[n-1][1];let i=1;while(t>ks[i][0])i++;const a=ks[i-1],b=ks[i],p=ks[i-2],q=ks[i+1],H_=b[0]-a[0],u=(t-a[0])/H_,u2=u*u,u3=u2*u,h0=2*u3-3*u2+1,h1=u3-2*u2+u,h2=-2*u3+3*u2,h3=u3-u2,o=new Array(N);
  for(let k=0;k<N;k++){const A_=a[1][k],B_=b[1][k],s=(B_-A_)/H_;let m0=0,m1=0;if(p){const s0=(A_-p[1][k])/(a[0]-p[0]);m0=s0*s>0?2*s0*s/(s0+s)*1.15:0}if(q){const s1=(q[1][k]-B_)/(q[0]-b[0]);m1=s1*s>0?2*s1*s/(s1+s)*1.15:0}o[k]=A_*h0+m0*H_*h1+B_*h2+m1*H_*h3}return o}
 
@@ -176,8 +184,8 @@ function make(idx,par,rcol,print){
  const gk=geo(D.p.skin);if(D.p.skin.m){gk.morphAttributes.position=D.p.skin.m.map(o2=>{const q=new Int8Array(raw,o2,D.p.skin.n*3),f=new Float32Array(q.length);for(let i=0;i<q.length;i++)f[i]=q[i]/127*.04;return new T.BufferAttribute(f,3)});gk.morphTargetsRelative=true}
  const fm=put(gk,skinMat(j,idx));
  put(geo(D.p.eyes),S({roughness:.12}),false);
- const CL={uSw:{value:V()},uCt:{value:0}},clo=(ge,m2,lo,hi)=>{const p=ge.attributes.position.array,w=new Float32Array(p.length/3);for(let i=0;i<w.length;i++){const u=clamp((hi-p[i*3+1])/(hi-lo),0,1);w[i]=u*u}ge.setAttribute('cw',new T.BufferAttribute(w,1));m2.onBeforeCompile=q=>{Object.assign(q.uniforms,CL);q.vertexShader='attribute float cw;uniform vec3 uSw;uniform float uCt;\n'+q.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\ntransformed+=uSw*cw+objectNormal*cw*length(uSw)*(.22*sin(position.x*38.+uCt*17.)+.18*sin(position.y*31.-uCt*13.+position.z*27.));')};return m2},gsh=shirtGeo(D.p.shirt,D.j);
- put(gsh,clo(gsh,S({map:cloth(print,1024,512),roughness:.85,side:2}),j.pelvis.y-.1,j.pelvis.y+.3));const gs=geo(D.p.shorts);put(gs,clo(gs,S({roughness:.82,side:2}),j.sh1R.y+.05,j.pelvis.y-.04));put(geo(D.p.shoes),S({roughness:.55}));
+ const CL={uSw:{value:V()},uCt:{value:0}},clo=(ge,m2,lo,hi,hem)=>{if(hem!=null){const p=ge.attributes.position.array,b=new Float32Array(p.length/3);for(let i=0;i<b.length;i++)b[i]=clamp((p[i*3+1]-hem+.05)/.06,0,1);ge.setAttribute('tk',new T.BufferAttribute(b,1))}const p=ge.attributes.position.array,w=new Float32Array(p.length/3);for(let i=0;i<w.length;i++){const u=clamp((hi-p[i*3+1])/(hi-lo),0,1);w[i]=u*u}ge.setAttribute('cw',new T.BufferAttribute(w,1));m2.onBeforeCompile=q=>{Object.assign(q.uniforms,CL);q.vertexShader='attribute float cw;uniform vec3 uSw;uniform float uCt;\n'+q.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\ntransformed+=uSw*cw+objectNormal*cw*length(uSw)*(.22*sin(position.x*38.+uCt*17.)+.18*sin(position.y*31.-uCt*13.+position.z*27.));');if(hem!=null)q.vertexShader='attribute float tk;\n'+q.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q_=projectionMatrix*vec4(mvPosition.xy,mvPosition.z-.075*tk,1.);gl_Position.z=q_.z/q_.w*gl_Position.w;}')};return m2},gsh=shirtGeo(D.p.shirt,D.j);
+ put(gsh,clo(gsh,S({map:cloth(print,1024,512),roughness:.85,side:2}),j.pelvis.y-.1,j.pelvis.y+.3));const gs=geo(D.p.shorts);put(gs,clo(gs,S({roughness:.82,side:2}),j.sh1R.y+.05,j.pelvis.y-.04,j.pelvis.y-.087));put(geo(D.p.shoes),S({roughness:.55}));
  const hm=S({roughness:.86,alphaMap:fuzz(),side:2});hm.onBeforeCompile=s=>{s.vertexShader='attribute float lay;varying float vLay;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLay=lay;');s.fragmentShader='varying float vLay;\n'+s.fragmentShader.replace('#include <alphamap_fragment>','if(texture2D(alphaMap,vAlphaMapUv).g<vLay*.82-.02)discard;')};put(hairGeo(D.p.hair),hm,false);
  const rk=racket(rcol);g.add(rk);
  const SN=9,sg=new T.BufferGeometry(),sp_=new Float32Array(SN*6),sc_=new Float32Array(SN*8),sx=[];for(let i=0;i<SN-1;i++)sx.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);sg.setAttribute('position',new T.BufferAttribute(sp_,3));sg.setAttribute('color',new T.BufferAttribute(sc_,4));sg.setIndex(sx);const sm=new T.Mesh(sg,new T.MeshBasicMaterial({vertexColors:true,transparent:true,side:2,depthWrite:false}));sm.frustumCulled=false;g.add(sm);const trl=[];
@@ -195,10 +203,11 @@ function make(idx,par,rcol,print){
  const swv=V(),sws=V();let blink=2,mouth=0;o.soft=(dt,vx,vy,vz,mood,k=0)=>{const t=CL.uSw.value,tx=clamp(-vx*.02,-.07,.07),ty=clamp(-vy*.018,-.03,.06),tz=clamp(-vz*.02,-.07,.07);for(let n=0;n<2;n++){const d2=dt/2;swv.x+=((tx-t.x)*260-swv.x*15)*d2;swv.y+=((ty-t.y)*260-swv.y*15)*d2;swv.z+=((tz-t.z)*260-swv.z*15)*d2;t.addScaledVector(swv,d2)}if(t.length()>.1)t.setLength(.1);CL.uCt.value+=dt;
   blink-=dt;if(blink<-.14)blink=1.6+Math.random()*3.2;const b=blink<0?1-Math.abs(blink+.07)/.07:0,w={win:[.75,.16,0,0],lose:[0,.02,.1,.42],effort:[0,.07,.12,.5],talk:[.1,.06+.3*Math.abs(Math.sin(o.t*9+Math.sin(o.t*5)*2)),0,0],tired:[0,.1,0,.08],calm:[.06,0,0,.04]}[mood]||[0,0,0,0];o.t+=k;for(let i=0;i<4;i++){const g2=i===2?Math.max(b,w[2]):w[i];o.face[i]+=(g2-o.face[i])*(i===2?.7:1-Math.exp(-dt*14))}if(fm.morphTargetInfluences)for(let i=0;i<4;i++)fm.morphTargetInfluences[i]=o.face[i]};
  /* 根据姿势参数算出每根骨头 */
- let turn=1;o.solve=(c,tr=1)=>{turn=tr;
+ let turn=1;o.solve=(c,tr=1)=>{turn=tr;c[6]=c[3]+clamp(c[6]-c[3],-.72,.72);c[7]=c[4]+clamp(c[7]-c[4],-.36,.75);c[8]=c[5]+clamp(c[8]-c[5],-.42,.42);
   const pel=V(c[0],R('pelvis').y+c[1]*hs,c[2]),qP=ypr(c[3],c[4],c[5]),qC=ypr(c[6],c[7],c[8]),hip={},ft={};
   for(const s of'RL'){const f=foot[s];hip[s]=sub(R('th1'+s),R('pelvis')).applyQuaternion(qP);ft[s]=V(f.lx,R('foot'+s).y+f.y,f.lz)}
   for(const s of'RL'){if(foot[s].air)continue;const a=A[s],h=hip[s],d=Math.hypot(pel.x+h.x-ft[s].x,pel.z+h.z-ft[s].z),l=(a.t1+a.t2)*.985,mx=Math.sqrt(Math.max(.2,l*l-d*d))+ft[s].y-h.y+(ft[s].z-pel.z>.12||foot[s].u<1?.085:0);if(!o.dv&&pel.y>mx)pel.y=Math.max(mx,R('pelvis').y*.7)}
+  if(!o.dv)for(const s of'RL'){if(foot[s].air||foot[s].u<1&&foot[s].y>.02)continue;const a=A[s],h=hip[s],k=Math.sqrt(a.t1*a.t1+a.t2*a.t2-2*a.t1*a.t2*Math.cos(KN)),dx=pel.x+h.x-ft[s].x,dz=pel.z+h.z-ft[s].z,d2=dx*dx+dz*dz;if(d2<k*k){const my=Math.sqrt(k*k-d2)+ft[s].y-h.y;if(pel.y<my)pel.y=my}}
   set('pelvis',pel,qP);const qw=slerp(qP,qC,.3),qm=slerp(qP,qC,.65);let p=via(pel,qP,'pelvis','waist');set('waist',p,qw);p=via(p,qw,'waist','mid');set('mid',p,qm);p=via(p,qm,'mid','chest');set('chest',p,qC);const ch=p;
   // 头看球
   const nk=via(ch,qC,'chest','neck'),lk=sub(o.look,nk),yw=Math.atan2(-lk.x,-lk.z),cy=c[6],dy=clamp(Math.atan2(Math.sin(yw-cy),Math.cos(yw-cy)),-1.25,1.25),pt=clamp(Math.atan2(lk.y-.1,Math.hypot(lk.x,lk.z)),-.55,.48);
@@ -212,14 +221,16 @@ function make(idx,par,rcol,print){
    // 肘部朝向连续变化，避免手臂接近伸直时突然翻面
    const ax=sub(G,sh).normalize();let pn=pole.clone().addScaledVector(ax,-pole.dot(ax));const pw=clamp(pn.length()*1.6,0,1);pn.normalize();
    if(n0){const q0=n0.clone().addScaledVector(ax,-n0.dot(ax)).normalize(),an=Math.acos(clamp(q0.dot(pn),-1,1)),mx=turn*.32*pw;if(an>mx&&an>1e-3){const sg2=Math.sign(V().crossVectors(q0,pn).dot(ax))||1;pn=q0.applyAxisAngle(ax,sg2*mx)}}a.n=pn.clone();
-   if(s==='L'||o.free){w=G.clone();[e,w,n]=ik(sh,w,a.l1,a.l2,pn);qf=aim(a.f0,a.p0,sub(w,e).normalize(),n);a.qh=qf.clone()}
-   else{let qh=pre.clone();
-    for(let it=0;it<7;it++){w=V().copy(G).sub(V().copy(a.gc).applyQuaternion(qh));[e,w,n]=ik(sh,w,a.l1,a.l2,pn);const f=sub(w,e).normalize();qf=aim(a.f0,a.p0,f,n);
+   const tA=pel.clone(),tB=nk,tl=sub(tB,tA),arm=(W)=>{let q=ik(sh,W,a.l1,a.l2,pn,EL);for(let i=0;i<1;i++){const u=clamp(sub(q[0],tA).dot(tl)/tl.lengthSq(),0,1),x=sub(q[0],tl.clone().multiplyScalar(u).add(tA)),l=x.length(),nd=.185-l;if(nd<=0)break;const p2=q[2].clone().addScaledVector(x.normalize(),Math.min(nd,.12)*6);q=ik(sh,W,a.l1,a.l2,p2,EL)}return q};
+   // 手腕：拍杆和前臂的夹角有上限，超过就由前臂带着走
+   if(s==='L'||o.free){w=G.clone();[e,w,n]=arm(w);qf=aim(a.f0,a.p0,sub(w,e).normalize(),n);a.qh=qf.clone()}
+   else{let qh=pre.clone();const r0=r.clone();
+    for(let it=0;it<7;it++){w=V().copy(G).sub(V().copy(a.gc).applyQuaternion(qh));[e,w,n]=arm(w);const f=sub(w,e).normalize();{const ph=Math.acos(clamp(r0.dot(f),-1,1));if(ph>WR){const x=V().crossVectors(r0,f);if(x.lengthSq()>1e-4)r.lerp(r0.clone().applyAxisAngle(x.normalize(),ph-WR),.5).normalize()}else r.lerp(r0,.5).normalize()}qf=aim(a.f0,a.p0,f,n);
      // 握拍手绕前臂的朝向：跟着拍杆转，但每帧只转有限角度
      const b0=rp0.clone().addScaledVector(f,-rp0.dot(f)).normalize(),rp=r.clone().addScaledVector(f,-r.dot(f)),k=clamp(rp.length()*2.5-.25,0,1);rp.normalize();let an=Math.acos(clamp(b0.dot(rp),-1,1));const mx=turn*.55*k;if(an>mx){const sg2=Math.sign(V().crossVectors(b0,rp).dot(f))||1;rp.copy(b0).applyAxisAngle(f,sg2*mx)}a.rp=rp;
      const ph=Math.acos(clamp(r.dot(f),-1,1)),dl=clamp(ph-1.15,-.6,.45);m=f.clone().multiplyScalar(Math.cos(dl)).addScaledVector(rp,Math.sin(dl)).normalize();const gp=rp.clone().addScaledVector(m,-rp.dot(m)).normalize();qh=slerp(qh,aim(a.m0,a.g0,m,gp),it<6?.6:.5)}
     const an=pre.angleTo(qh),mx=turn*.6;if(an>mx)qh=slerp(pre,qh,mx/an);a.qh=qh;
-    w=V().copy(G).sub(V().copy(a.gc).applyQuaternion(qh));[e,w,n]=ik(sh,w,a.l1,a.l2,pn);qf=aim(a.f0,a.p0,sub(w,e).normalize(),n)}
+    w=V().copy(G).sub(V().copy(a.gc).applyQuaternion(qh));[e,w,n]=arm(w);qf=aim(a.f0,a.p0,sub(w,e).normalize(),n)}
    const u=sub(e,sh).normalize(),qu=aim(a.u0,a.p0,u,n),sw=Q().setFromUnitVectors(a.u0.clone().normalize().applyQuaternion(qc),u).multiply(qc);set('ua1'+s,sh,slerp(sw,qu,.4));set('ua2'+s,via(sh,qu,'ua1'+s,'ua2'+s),qu);
    const rel=qf.clone().invert().multiply(a.qh);let tw=2*Math.atan2(V(rel.x,rel.y,rel.z).dot(a.fa),rel.w);while(tw-a.tw>Math.PI)tw-=6.28319;while(tw-a.tw<-Math.PI)tw+=6.28319;if(Math.abs(tw)>3.6)tw-=Math.sign(tw)*6.28319;a.tw=tw;
    set('fa1'+s,e,qf.clone().multiply(Q().setFromAxisAngle(a.fa,tw*.2)));set('fa2'+s,via(e,qf,'fa1'+s,'fa2'+s),qf.clone().multiply(Q().setFromAxisAngle(a.fa,tw*.65)));set('hand'+s,w,a.qh);
@@ -227,17 +238,29 @@ function make(idx,par,rcol,print){
   // 腿和脚
   for(const s of'RL'){const a=A[s],f=foot[s],h=pel.clone().add(hip[s]),qy=ypr(f.yaw,0,0);let he=f.pit||0,an;const at=()=>{const qf=qy.clone().multiply(Q().setFromAxisAngle(V(1,0,0),-he));if(he<=0)return[ft[s].clone(),qf];const bp=a.ball.clone().applyQuaternion(qy).add(ft[s]);return[bp.sub(a.ball.clone().applyQuaternion(qf)),qf]};
    let[q,qf]=at();for(let i=0;i<11&&q.distanceTo(h)>(a.t1+a.t2)*.985;i++){he=Math.max(0,he)+.13;[q,qf]=at()}
-   const pole=V(0,.12,-1).applyQuaternion(slerp(qP,qy,.6)).add(V(s==='R'?.14:-.14,0,0));const[k,q2,n]=ik(h,q,a.t1,a.t2,pole),u=sub(k,h).normalize(),qt=aim(a.th0,FW,u,n),sw=Q().setFromUnitVectors(a.th0.clone().normalize().applyQuaternion(qP),u).multiply(qP);
+   const pole=V(0,.12,-1).applyQuaternion(slerp(qP,qy,.6)).add(V(s==='R'?.14:-.14,0,0));const[k,q2,n]=ik(h,q,a.t1,a.t2,pole,KN),u=sub(k,h).normalize(),qt=aim(a.th0,FW,u,n),sw=Q().setFromUnitVectors(a.th0.clone().normalize().applyQuaternion(qP),u).multiply(qP);
    set('th1'+s,h,slerp(sw,qt,.5));set('th2'+s,via(h,qt,'th1'+s,'th2'+s),qt);set('sh1'+s,k,aim(a.sh0,FW,sub(q2,k),n));set('foot'+s,q2,qf);set('toe'+s,via(q2,qf,'foot'+s,'toe'+s),he>0?slerp(qf,qy,.85):qf)}
  };
  o.flat=0;
+ const av={h:V(),r:V(),l:V()},P_=n=>B[n].position,capD=(p1,q1,p2,q2)=>{const d1=sub(q1,p1),d2=sub(q2,p2),r_=sub(p1,p2),a=d1.dot(d1)||1e-6,e=d2.dot(d2)||1e-6,f=d2.dot(r_),c=d1.dot(r_),b=d1.dot(d2),dn=a*e-b*b;let s=dn>1e-7?clamp((b*f-c*e)/dn,0,1):0,t=clamp((b*s+f)/e,0,1);s=clamp((b*t-c)/a,0,1);const x=d1.multiplyScalar(s).add(p1),y=d2.multiplyScalar(t).add(p2);return{s,n:x.sub(y)}};
+ const solids=()=>{const hd=P_('head').clone().add(V(0,.085,0).applyQuaternion(B.head.quaternion)),L=[[P_('pelvis'),P_('neck'),.155,1],[hd,hd.clone().add(V(0,.03,0)),.125,1]];for(const s of'RL')L.push([P_('th1'+s),P_('sh1'+s),.105,0],[P_('sh1'+s),P_('foot'+s),.065,0]);L.push([P_('fa1L'),P_('handL'),.05,2]);return L};
+ o.solids=solids;
+ const avoid=(c,dt,st)=>{if(!o.qH||o.dv){return}const SL=solids(),tc=o.fol>=0?o.fol:st.commit&&st.ttc!=null?st.ttc:1,w=clamp((tc-.02)/.07,0,1),H_=V(c[9],c[10]*hs,c[11]),D=V(c[12],c[13],c[14]).normalize(),L_=V(c[15],c[16]*hs,c[17]),h0=H_.clone(),d0=D.clone(),l0=L_.clone();
+  for(let it=0;it<3;it++){
+   for(const[a,b,rr,k]of SL){const q=capD(H_,H_.clone().addScaledVector(D,.6),a,b),l=q.n.length()||1e-4,need=rr+(q.s>.55?.075:q.s<.1?.05:.018)-l;if(need>0){const n=q.n.multiplyScalar(1/l);if(l<.02)n.set(c[9]>=c[0]?1:-1,0,0);H_.addScaledVector(n,need*(1-q.s)*.8);D.addScaledVector(n,need*Math.max(.35,q.s)/.6*1.15).normalize()}}
+   for(const[a,b,rr,k]of SL.slice(0,2)){ // 右前臂、左前臂
+    let q=capD(P_('fa1R').clone().lerp(H_,.35),H_,a,b),l=q.n.length()||1e-4,need=rr+.035-l;if(need>0)H_.addScaledVector(q.n,need/l*(.5+q.s*.5));
+    q=capD(P_('fa1L').clone().lerp(L_,.35),L_,a,b);l=q.n.length()||1e-4;need=rr+.03-l;if(need>0)L_.addScaledVector(q.n,need/l*(.5+q.s*.5))}
+   if(!o.free&&st.z<2.2){const tz=st.z+H_.z+D.z*.6;if(tz<.06&&H_.y+D.y*.6<1.62){D.z+=(.06-tz)/.6;D.normalize()}}}
+  const ease=(v,a,b)=>{const t=sub(a,b);if(t.length()>.45)t.setLength(.45);v.lerp(t,1-Math.exp(-dt*(t.length()>v.length()?42:11)))};ease(av.h,H_,h0);ease(av.r,D,d0);ease(av.l,L_,l0);
+  c[9]+=av.h.x*w;c[10]+=av.h.y*w/hs;c[11]+=av.h.z*w;c[12]=d0.x+av.r.x*w;c[13]=d0.y+av.r.y*w;c[14]=d0.z+av.r.z*w;c[15]+=av.l.x;c[16]+=av.l.y/hs;c[17]+=av.l.z};
  /* 触球姿势：让拍面中心正好到球的位置 */
  const contact=(base,C,r)=>{const c=base.slice();r.normalize();const hand=C.clone().addScaledVector(r,-o.L),low=C.y<1.5*hs,S=V(.2+c[0],(1.4+c[1]-(low?.1:0))*hs+(low?0:.1),-.1+c[2]-(low?.14:0)),d=sub(hand,S),l=d.length(),mx=.6*hs;
-  if(l>mx){d.multiplyScalar((l-mx)/l);c[0]+=clamp(d.x,-.5,.5);c[2]+=clamp(d.z,-.5,.5);c[1]+=clamp(d.y/hs,-.3,.06);c[21]+=clamp(d.x,-.3,.5);c[22]+=clamp(d.z,-.4,.3);c[8]+=clamp(d.x*.5,-.3,.3)}
+  if(l>mx){d.multiplyScalar((l-mx)/l);c[0]+=clamp(d.x,-.42,.42);c[2]+=clamp(d.z,-.42,.42);c[1]+=clamp(d.y/hs,-.3,.06);c[21]+=clamp(d.x,-.3,.5);c[22]+=clamp(d.z,-.4,.3);c[8]+=clamp(d.x*.5,-.3,.3)}
   c[HX]=hand.x;c[HX+1]=hand.y/hs;c[HX+2]=hand.z;c[RX]=r.x;c[RX+1]=r.y;c[RX+2]=r.z;return c};
  /* 迭代修正：先动手臂，够不着再移动重心 */
- const refine=(c,C)=>{if(foot.R.lx==null)return c;const sv={qH:o.qH&&o.qH.clone()};for(const s of'RL')sv[s]={qh:A[s].qh.clone(),rp:A[s].rp.clone(),n:A[s].n&&A[s].n.clone(),tw:A[s].tw,rz:A[s].rz&&A[s].rz.clone()};const c0=c[0],c1=c[1],c2=c[2];for(let i=0;i<10;i++){o.solve(c,9);const e=sub(C,o.head),l=e.length();if(l<.015)break;c[HX]+=e.x;c[HX+1]+=e.y/hs;c[HX+2]+=e.z;const q=l>.05?.75:0;const rr=C.y<1.7*hs?.5:.28;c[0]=clamp(c[0]+e.x*q,c0-rr,c0+rr);c[2]=clamp(c[2]+e.z*q,c2-rr,c2+rr);c[1]=clamp(c[1]+e.y*q/hs,-.42,.1)}o.qH=sv.qH;for(const s of'RL')Object.assign(A[s],sv[s]);return c};
- const type=(C,kind)=>o.bh&&C.y>1.5*hs?'B':C.y>1.88*hs?'o':o.zone==='front'&&C.y>1.5*hs?'k':o.zone==='side'&&C.y<1.5*hs?(C.x<0?'sb':'s'):C.x<-.12?(C.y<1.12*hs?'bl':'b'):C.y<1.22*hs||kind==='drop'?'l':'m';
+ const refine=(c,C)=>{if(foot.R.lx==null)return c;const sv={qH:o.qH&&o.qH.clone()};for(const s of'RL')sv[s]={qh:A[s].qh.clone(),rp:A[s].rp.clone(),n:A[s].n&&A[s].n.clone(),tw:A[s].tw,rz:A[s].rz&&A[s].rz.clone()};const c0=c[0],c1=c[1],c2=c[2];let bl=9,bc=null;for(let i=0;i<13;i++){o.solve(c,9);const e=sub(C,o.head),l=e.length();if(l<bl){bl=l;bc=c.slice()}if(l<.015)break;if(i===12)break;if(i>5)e.multiplyScalar(.6);c[HX]+=e.x;c[HX+1]+=e.y/hs;c[HX+2]+=e.z;const q=l>.05?.75:0;const rr=C.y<1.7*hs?.5:.28;c[0]=clamp(c[0]+e.x*q,c0-rr,c0+rr);c[2]=clamp(c[2]+e.z*q,c2-rr,c2+rr);c[1]=clamp(c[1]+e.y*q/hs,-.42,.1)}o.qH=sv.qH;for(const s of'RL')Object.assign(A[s],sv[s]);if(bc)for(let i=0;i<N;i++)c[i]=bc[i];return c};
+ const type=(C,kind)=>o.bh&&C.y>1.5*hs?'B':C.y>1.88*hs?'o':o.zone==='front'&&C.y>1.5*hs&&C.x>-.25?'k':o.zone==='side'&&C.y<1.5*hs?(C.x<0?'sb':'s'):C.x<-.12?(C.y<1.12*hs?'bl':'b'):C.y<1.22*hs||kind==='drop'?'l':'m';
  /* 时间都是真实秒。先定住蓄力，最后 0.05 秒才爆发；触球后急停 */
  function swing(C,kind,ty){
   if(ty==='J')return[[-.4,PZ.j0],[-.27,PZ.j0],[-.2,PZ.j1],[-.13,PZ.j2],[-.062,PZ.j3],[-.028,PZ.j4],[0,contact(PZ.jhit,C,V((C.x-.2)*.6+.06,1,-.4))]];
@@ -257,6 +280,7 @@ function make(idx,par,rcol,print){
   if(t==='B')return[[0,sn],[.06,PZ.Bf1],[.15,PZ.Bf1],[.32,PZ.Bf2]];if(t==='b')return[[0,sn],[.06,PZ.bf1],[.24,PZ.bf1]];if(t==='m')return[[0,sn],[.055,PZ.mf1],[.24,PZ.mf1]];if(t==='k')return[[0,sn],[.045,PZ.kf1],[.2,PZ.kf1]];
   if(k==='drop'&&t!=='s'&&t!=='sb'){const a=sn.slice();a[HX+1]+=.05;a[HX+2]-=.05;a[RX+1]+=.2;return[[0,sn],[.1,a],[.3,a]]}
   if(t==='s'||t==='sb'){const f=t==='s'?PZ.sf:PZ.sbf;return[[0,sn],[.07,f],[.26,f]]}if(t==='bl')return[[0,sn],[.07,PZ.blf],[.28,PZ.blf]];return[[0,sn],[.06,PZ.lf1],[.16,PZ.lf2],[.3,PZ.lf2]]}
+ const SR=V(.1,-.5,-.86),serveK=(C,kind)=>{const c=contact(PZ.sv3,C,SR.clone());return[[-.66,PZ.sv0],[-.4,PZ.sv1],[-.15,PZ.sv2],[0,c],...(kind==='drop'?[[.12,PZ.svl],[.4,PZ.svl]]:[[.08,PZ.sv4],[.22,PZ.sv5],[.5,PZ.sv5]])]};
  let lnK=null,lnT=0,keys0=null;const off=new Float32Array(N),vof=new Float32Array(N),line=(K,t)=>{lnK=K;lnT=t;return keys0=keys(K,t)};
  const HOP=.3;o.split=()=>{if(o.since>.45||o.since==null){o.hop=HOP;o.since=0}};
  /* 鱼跃：tc 秒后触球；C 为局部触球点（可为空=扑空） */
@@ -270,37 +294,42 @@ function make(idx,par,rcol,print){
  /* 每帧更新。st: {x,z,y,vx,vz（都已换到面向坐标）, mode, C(局部触球点), ttc, commit, kind} */
  o.update=(dt,st)=>{
   const ts=st.ts||1;if(o.dv){o.t+=dt;dive(dt*ts,st);return}o.t+=dt;if(o.fol<0&&!(o.ty&&st.commit)){o.zone=st.zone;o.bh=st.zone==='bhr'}const sp=Math.hypot(st.vx,st.vz),m=clamp(sp/4,0,1);let tg,rate=15;
+  const wk=!!st.wk&&sp>.3;{o.wy=o.wy||0;let d=(st.wk?(sp>.3?Math.atan2(-st.vx,-st.vz):o.wy):0)-o.wy;d=Math.atan2(Math.sin(d),Math.cos(d));if(st.mode==='play'&&!st.wk&&st.ttc!=null)o.wy*=Math.exp(-dt*16);else{o.wv=(o.wv||0)+(clamp(d*9,-6.5,6.5)-(o.wv||0))*(1-Math.exp(-dt*14));o.wy+=o.wv*dt}if(o.wy>Math.PI)o.wy-=2*Math.PI;if(o.wy<-Math.PI)o.wy+=2*Math.PI}
+  const cw=Math.cos(o.wy),sw_=Math.sin(o.wy),rot=(x,z)=>[x*cw+z*sw_,-x*sw_+z*cw];if(wk){const[a,b]=rot(0,-6);o.look.set(a,1.45,b)}
   if(o.fol>=0){o.fol+=o.shot.ty==='J'?dt*ts:dt;tg=line(o.K,o.fol);if(o.fol>o.K[o.K.length-1][0])o.fol=-1}
-  else if(st.mode==='serve'){tg=PZ.serve;if(st.ttc!=null){const c=contact(PZ.shit,st.C,V(.1,-.75,-.6));tg=line([[-.22,PZ.serve],[-.1,PZ.sload],[0,c],...follow(c,{kind:'clear',ty:'l'}).slice(1)],-st.ttc)}}
+  else if(st.mode==='serve'){tg=PZ.sv0;if(st.ttc!=null){const K=serveK(st.C,st.kind);refine(K[3][1],st.C);tg=line(K,-st.ttc)}}
   else if(st.jp!=null){const u=st.jp;tg=u<.09?PZ.j0:keys([[.09,PZ.j0],[.17,PZ.j1],[.27,PZ.j2],[.6,PZ.j2]],u);rate=30;o.ty='J'}
   else if(st.C&&st.ttc!=null){if(!st.commit)o.ty=null;const ty=o.ty||(st.jump&&(st.commit||st.jp!=null)?'J':type(st.C,st.kind));if(st.commit)o.ty=ty;const ks=swing(st.C,st.kind,ty),lead=ks[0][0];
    if(st.commit){const c=ks[ks.length-1][1];refine(c,st.C);tg=line([...ks,...follow(c,{kind:st.kind,ty}).slice(1)],ty==='J'?Math.max(-st.ttc*ts,st.y>.05?-.19:-9):-st.ttc)}
-   else if(st.ttc<(ty==='B'?.62:ty==='o'?.6:.45)){let lowr=0;const u=clamp(1-st.ttc/(ty==='o'?.6:ty==='B'?.62:.45),0,1),A_=ks[0][1],B_=ks[1][1],w=u*u*(ty==='o'?.34:.2);tg=A_.map((v,i)=>mix(v,B_[i],w));if((ty==='l'||ty==='b'||ty==='bl')&&st.C.y<1.1){const k=clamp((.2-st.ttc)/.14,0,1)*.9;if(k>0){const c=ks[ks.length-1][1];tg=tg.map((v,i)=>mix(v,c[i],k));lowr=1}}if(ty==='o'){const s=V(-.16,1.46,-.18),d=sub(V(o.look.x,o.look.y/hs,o.look.z),s).normalize().multiplyScalar(.54);tg[15]=mix(tg[15],s.x+d.x,.75);tg[16]=mix(tg[16],s.y+d.y,.75);tg[17]=mix(tg[17],s.z+d.z,.75);tg[1]+=-.03*Math.sin(u*Math.PI)}rate=lowr?24:17}
+   else if(st.hd&&st.ttc<1.3){tg=line(ks,-Math.max(st.ttc,.12));rate=19}
+   else if(st.ttc<(ty==='B'?.62:ty==='o'?.6:.45)){let lowr=0;const u=clamp(1-st.ttc/(ty==='o'?.6:ty==='B'?.62:.45),0,1),A_=ks[0][1],B_=ks[1][1],w=u*u*(ty==='o'?.34:.2);tg=A_.map((v,i)=>mix(v,B_[i],w));if((ty==='l'||ty==='b'||ty==='bl')&&st.C.y<1.1){const k=clamp((.2-st.ttc)/.14,0,1)*.9;if(k>0){const c=ks[ks.length-1][1];tg=tg.map((v,i)=>mix(v,c[i],k));lowr=1}}if(ty==='o'){const s=V(-.16,1.46,-.18),d=sub(V(o.look.x,o.look.y/hs,o.look.z),s).normalize().multiplyScalar(.54);tg[15]=mix(tg[15],s.x+d.x,.75);tg[16]=mix(tg[16],s.y+d.y,.75);tg[17]=mix(tg[17],s.z+d.z,.75);tg[1]+=-.03*Math.sin(u*Math.PI)}if(st.ttc<.07&&o.hz)tg=o.hz.slice();else o.hz=tg.slice();rate=lowr?24:17}
    else tg=st.zone==='bhr'?PZ.bback:st.zone==='fore'?PZ.back:st.zone==='head'?HB:st.zone==='front'?(ty==='b'||ty==='bl'?PZ.bfwd:PZ.fwd):st.zone==='side'?(st.C.x<0?PZ.bfwd:PZ.def):st.def?PZ.def:PZ.ready}
   else tg=st.mode==='win'?(o.rnd>.5?PZ.win:PZ.win2):st.mode==='lose'?PZ.lose:st.mode==='relax'?(sp>.5?PZ.relax:st.tired>.3?PZ.gasp:o.rnd>.66?PZ.str:o.rnd>.36?PZ.wipe:PZ.relax):st.chg&&st.vz<-.8?PZ.chg:(st.dist||0)>1.9&&sp>1.2?PZ.jog:PZ.ready;if(st.mode!==o.lm){o.lm=st.mode;o.rnd=Math.random()}if(st.mode==='win'||st.mode==='lose'||st.mode==='relax')rate=8;
-  if(st.mode==='play'&&o.fol<0&&!st.commit&&(o.hop>0||o.since<HOP+.07))tg=PZ.split;
-  tg=tg.slice();if(o.zone==='front'&&o.hop<=0&&(o.fol>=0?o.shot.ty!=='o'&&o.shot.ty!=='J':st.C&&st.ttc<.36&&o.ty!=='o'&&st.C.y<1.85*hs)){const bh=o.fol>=0?o.shot.ty==='b'||o.shot.ty==='bl':st.C.x<-.12;tg[21]=bh?-.02:.2;tg[22]=-.7;tg[23]=bh?.3:-.12;tg[24]=bh?-.24:-.16;tg[25]=.52;tg[26]=.85;tg[1]=Math.min(tg[1],-.34);tg[2]=-.1}const idle=o.fol<0&&!(st.C&&(st.commit||st.ttc<.46))&&st.mode!=='serve',trav=st.zone&&st.zone!=='mid'&&st.C;
+  if(st.wk&&o.fol<0&&st.mode!=='win'&&st.mode!=='lose'){tg=PZ.walk;rate=9}
+  if(st.mode==='play'&&!st.wk&&o.fol<0&&!st.commit&&(o.hop>0||o.since<HOP+.07)){const g=tg;tg=PZ.split;if(st.hd&&st.ttc!=null&&st.ttc<.45){tg=tg.slice();for(let i=3;i<21;i++)tg[i]=g[i]}}
+  tg=tg.slice();if(o.zone==='front'&&o.hop<=0&&(o.fol>=0?o.shot.ty!=='o'&&o.shot.ty!=='J'&&o.shot.ty!=='sv':st.C&&st.ttc<.36&&o.ty!=='o'&&st.C.y<1.85*hs)){const bh=o.fol>=0?o.shot.ty==='b'||o.shot.ty==='bl':st.C.x<-.12;tg[21]=bh?-.02:.2;tg[22]=-.7;tg[23]=bh?.3:-.12;tg[24]=bh?-.24:-.16;tg[25]=.52;tg[26]=.85;tg[1]=Math.min(tg[1],-.34);tg[2]=-.1}const idle=!st.wk&&o.fol<0&&!(st.C&&(st.commit||st.ttc<.46))&&st.mode!=='serve',trav=st.zone&&st.zone!=='mid'&&st.C;
   if(idle){ // 跑动时的转身、倾斜和重心起伏
    const ph=Math.atan2(-st.vx,-st.vz),bk=Math.abs(ph)>1.75,rec=o.back>0,yw=trav?0:m*(bk?0:clamp(ph,-1.2,1.2)*.5);tg[3]+=yw;tg[6]+=yw*.75;tg[5]+=st.vx*.028;tg[8]+=st.vx*.042;tg[7]+=-st.vz*.035;
    if(st.mode==='play'){tg[1]+=(Math.abs(Math.sin(o.t*8))-.5)*.035*(1-m);tg[HX+1]+=Math.sin(o.t*5.5)*.008}
    if(st.mode==='win'){const b=Math.sin(o.t*13);tg[16]+=b*.07;tg[1]+=Math.abs(b)*.03}
    if(st.mode==='relax'||st.mode==='lose'){const q=foot.L.lz-foot.R.lz||0;tg[17]+=q*.35*m*1.6;tg[HX+2]-=q*.3*m;tg[1]+=Math.sin(o.t*2)*.004}
    else if(m>.3&&!trav){const q=foot.L.lz-foot.R.lz||0;tg[17]+=clamp(q*.4,-.3,.3);tg[HX+2]-=clamp(q*.25,-.2,.2)}}
+  if(wk){const L_=o.sl||.6,f=s=>(foot[s].x-st.x)*st.vx/sp+(foot[s].z-st.z)*st.vz/sp,q=clamp((f('L')-f('R'))/L_,-1,1)*clamp(sp/1.3,.3,1.15);o.gq=mix(o.gq||0,q,1-Math.exp(-dt*18));const g_=o.gq;tg[HX+2]-=g_*.19;tg[HX+1]+=Math.abs(g_)*.03;tg[17]+=g_*.25;tg[16]+=Math.abs(g_)*.04;tg[3]-=g_*.12;tg[6]+=g_*.13;tg[5]+=0;rate=14}
   // 分腿垫步
   o.since=(o.since||0)+dt;let spl=0;if(o.hop>0){o.hop-=dt;const u=1-o.hop/HOP;spl=u;if(u<.3)tg[1]+=.06;else if(u<.7)tg[1]+=.12}
   if(o.cush>0){o.cush-=dt;const u=1-o.cush/.3;tg[1]-=.2*Math.sin(Math.PI*Math.min(1,u*1.15));tg[7]+=.1}
   const sw=o.fol>=0||st.commit||st.mode==='serve'&&st.ttc!=null;if(sw){const id=o.fol>=0?2:1;if(o.sid!==id){o.sid=id;const b=lnK?keys(lnK,lnT+dt):tg;for(let i=0;i<N;i++){const p=tg[i]-(b[i]-(lnK?keys0[i]:tg[i]));off[i]=cur[i]-p;vof[i]=clamp(vl[i]-(tg[i]-p)/dt,-14,14)}}const w=o.fol>=0?26:Math.max(26,6.5/Math.max(st.ttc==null?.2:st.ttc,.02));o.wd=o.sid===2?26:Math.min(90,w);for(let i=0;i<N;i++){const e=Math.exp(-o.wd*dt),q=(vof[i]+o.wd*off[i])*dt;off[i]=(off[i]+q)*e;vof[i]=(vof[i]-o.wd*q)*e;const c=tg[i]+off[i];vl[i]=(c-cur[i])/dt;cur[i]=c}}else{o.sid=0;spring(dt,tg,rate*1.35,rate*1.75,rate*1.5)}
   {const l=Math.hypot(cur[12],cur[13],cur[14]);if(l<.35){cur[12]+=.12;cur[13]+=.05}else if(l<.8||l>1.25){cur[12]/=l;cur[13]/=l;cur[14]/=l}}
-  if(o.snapNow){refine(o.snapNow,o.snapC);for(let i=0;i<15;i++){const lim=i<3?.04:i<9?.15:i<12?.17:.4;cur[i]+=clamp(o.snapNow[i]-cur[i],-lim,lim)}o.snapNow=null}
+  if(o.snapNow){refine(o.snapNow,o.snapC);for(let i=0;i<15;i++){const lim=i<3?.06:i<9?.15:i<12?.32:.9;cur[i]+=clamp(o.snapNow[i]-cur[i],-lim,lim)}o.snapNow=null}
   // 脚步：脚踩住地面不滑动，重心离开后才迈步
   const hopY=spl>.3&&spl<.75?Math.sin((spl-.3)/.45*Math.PI)*.065:0,air=st.y>.015,F=[['R',21],['L',24]];
-  const want=(i)=>[st.x+(spl>.3?PZ.split[i]:cur[i]),st.z+cur[i+1]];
+  const want=(i)=>{const[a,b]=rot(spl>.3?PZ.split[i]:cur[i],cur[i+1]);return[st.x+a,st.z+b]};
   if(o.init&&!air&&Math.hypot(foot.R.x-st.x,foot.R.z-st.z)>1.6)o.init=false;
-  if(!o.init){o.init=true;for(const[s,i]of F){[foot[s].x,foot[s].z]=want(i);foot[s].yaw=cur[i+2]}}
+  if(!o.init){o.init=true;for(const[s,i]of F){[foot[s].x,foot[s].z]=want(i);foot[s].yaw=cur[i+2]+o.wy}}
   // 节拍式步法：并步 = 前脚大步跨出 → 后脚跟上并拢（微腾空）→ 再跨；交叉步/小跑 = 左右脚轮流越过
   const dir=sp>.15?[st.vx/sp,st.vz/sp]:[0,0],ph=Math.atan2(-st.vx,-st.vz),dist=st.dist||0,zone=st.zone,
    front=zone==='front'&&st.ttc!=null,side=zone==='side'&&st.ttc!=null,lunge=(front||side)&&st.C&&st.C.y<(side?1.5:1.85)*hs,plant=(zone==='fore'||zone==='head')&&st.ttc!=null&&st.ttc<.3||o.fol>=0&&o.fol<.2,moving=sp>(o.mv?.45:.75)&&!plant;
-  const hy=tg[3],rh=Math.cos(hy)*dir[0]-Math.sin(hy)*dir[1],rear=zone==='fore'||zone==='head'||zone==='bhr';
+  const hy=tg[3]+o.wy,rh=Math.cos(hy)*dir[0]-Math.sin(hy)*dir[1],rear=zone==='fore'||zone==='head'||zone==='bhr';
   if(moving&&!o.mv){o.mv=1;o.nx=null}if(!moving)o.mv=0;
   // 每一球按来球位置排好脚步顺序（照教练示范）：L 左脚 R 右脚；lead 跨 close 并 run 交叉
   if(st.bid!==o.bid){o.bid=st.bid;o.sq=null;o.scd=0}
@@ -316,7 +345,8 @@ function make(idx,par,rcol,print){
   const dur=run?clamp(.66/Math.max(sp,1),.17,.29):clamp(.52/Math.max(sp,1),.14,.25);
   const land=(s,i,rr)=>{const f=foot[s];let[x,z]=want(i);if(f.lunge){if(side||o.sideL){const b=st.C?st.C.x<0:o.sideL<0;return[st.x+st.vx*rr*.6+(b?-.72:.86),st.z+st.vz*rr*.6+(b?-.3:-.14)]}const q=PZ.lhit;const b=clamp(st.C?st.C.x-.3:0,-.5,.4);return[st.x+st.vx*rr*.6+q[21]+b,st.z+st.vz*rr*.6+clamp((st.C?st.C.z:-.7)+.16,-.66,q[22]+.06)]}
    if(!moving||!f.k)return[x+st.vx*rr,z+st.vz*rr];
-   const c=Math.cos(cur[3]),n=-Math.sin(cur[3]),sd=s==='R'?.1:-.1;let px=c*sd,pz=n*sd;const al=px*dir[0]+pz*dir[1];px-=al*dir[0];pz-=al*dir[1];
+   if(f.k==='walk'){const k=o.sl*.5,q=s==='R'?.065:-.065;return[st.x+st.vx*rr+dir[0]*k-dir[1]*q,st.z+st.vz*rr+dir[1]*k+dir[0]*q]}
+   const c=Math.cos(cur[3]+o.wy),n=-Math.sin(cur[3]+o.wy),sd=s==='R'?.1:-.1;let px=c*sd,pz=n*sd;const al=px*dir[0]+pz*dir[1];px-=al*dir[0];pz-=al*dir[1];
    const k=f.k==='lead'?clamp(.26+sp*.11,.36,.58):f.k==='close'?.0:clamp(.16+sp*.075,.25,.45);return[st.x+cur[0]*.4+st.vx*rr+dir[0]*k+px,st.z+cur[2]*.4+st.vz*rr+dir[1]*k+pz]};
   for(const[s,i]of F){const f=foot[s];f.air=air;if(air&&(o.ty==='J'||o.fol>=0&&o.shot.ty==='J')){const q=mixK(JL,o.fol>=0?o.fol:st.jp!=null?Math.min(-.1,st.jp-.36):-(st.ttc==null?.1:st.ttc*ts)),k=s==='R'?0:4,kk=1-Math.exp(-dt*26),yw=o.fol>=0?0:cur[3]*.6,c=Math.cos(yw),n=-Math.sin(yw);f.x+=(st.x+cur[0]+q[k]*c-q[k+1]*n-f.x)*kk;f.z+=(st.z+cur[2]+q[k]*n+q[k+1]*c-f.z)*kk;f.y+=(q[k+2]-f.y)*kk;f.pit=(f.pit||0)+(q[k+3]-(f.pit||0))*kk;f.yaw+=((s==='R'?-.35:-.05)-f.yaw)*kk*.5;f.u=1;f.fall=s==='R'?2:1;continue}
    if(air){const kick=o.fol>=0?clamp(o.fol/.12,0,1):0,bx=st.x+cur[i],bz=st.z+(s==='R'?mix(.5,-.34,kick):mix(.1,.4,kick)),kk=1-Math.exp(-dt*16);f.x+=(bx-f.x)*kk;f.z+=(bz-f.z)*kk;f.y+=(((s==='R'?mix(.12,.2,kick):mix(.1,.03,kick)))-f.y)*kk;f.pit=mix(1.0,.4,kick);f.u=1;f.fall=s==='R'?2:1;continue}
@@ -325,15 +355,16 @@ function make(idx,par,rcol,print){
    if(hopY>0){const[x,z]=want(i),q=1-Math.exp(-dt*22),dr=sp>.2?.2:0;f.x+=(x+dir[0]*dr-f.x)*q;f.z+=(z+dir[1]*dr-f.z)*q;f.y=hopY;f.pit=.35;f.yaw+=(cur[i+2]-f.yaw)*q;f.u=1;f.hopd=1;continue}if(f.hopd){f.hopd=0;f.y=0;o.step&&o.step(.5)}
    if(f.u<1){f.u=Math.min(1,f.u+dt/f.d);const rem=(1-f.u)*f.d,[tx,tz]=land(s,i,rem),e=f.u*f.u*(3-2*f.u),nx=mix(f.sx,tx,e),nz=mix(f.sz,tz,e),mv=Math.hypot(nx-f.x,nz-f.z),cap=.17*dt*60;
      f.x+=(nx-f.x)*Math.min(1,cap/(mv||1));f.z+=(nz-f.z)*Math.min(1,cap/(mv||1));
-     f.y=Math.sin(f.u*Math.PI)*f.h;const bend=clamp(sp/3,0,1);f.pit=f.lunge?(f.u<.4?.4*Math.sin(f.u/.4*Math.PI):-.55*Math.sin(Math.min(1,(f.u-.4)/.45)*Math.PI/2)):f.u<.45?.8*bend*Math.sin(f.u/.45*Math.PI):(dir[1]<-.3?-.38:-.08)*bend*Math.sin((f.u-.45)/.55*Math.PI);if(f.u>=1){f.y=0;if(!f.lunge)f.pit=0;else o.cush=.24;o.step&&o.step(f.lunge?1:m);f.lunge=0}}
-   else{f.y=0;if(f.pit)f.pit*=Math.exp(-dt*22)}
-   let yt=cur[i+2];if(m>.35&&o.fol<0&&!st.commit)yt=rear?yt:mix(yt,Math.abs(ph)>1.75?(s==='R'?-.35:.25):clamp(ph*.8,-1.1,1.1),m*.85);if(f.u<1||hopY>0)f.yaw+=(yt-f.yaw)*(1-Math.exp(-dt*14));else if(Math.abs(yt-f.yaw)>.5&&sp<.6)f.turn=1}
+     f.y=Math.sin(f.u*Math.PI)*f.h;const bend=clamp(sp/3,0,1);f.pit=f.k==='walk'?(f.u<.4?.62*Math.sin(f.u/.4*Math.PI):-.34*Math.sin((f.u-.4)/.6*Math.PI/2)):f.lunge?(f.u<.4?.4*Math.sin(f.u/.4*Math.PI):-.55*Math.sin(Math.min(1,(f.u-.4)/.45)*Math.PI/2)):f.u<.45?.8*bend*Math.sin(f.u/.45*Math.PI):(dir[1]<-.3?-.38:-.08)*bend*Math.sin((f.u-.45)/.55*Math.PI);if(f.u>=1){f.y=0;if(f.k==='walk');else if(!f.lunge)f.pit=0;else o.cush=.24;o.step&&o.step(f.lunge?1:m);f.lunge=0}}
+   else{f.y=0;if(f.pit)f.pit*=Math.exp(-dt*(f.k==='walk'?15:22))}
+   let yt=cur[i+2]+o.wy;while(yt-f.yaw>Math.PI)f.yaw+=2*Math.PI;while(f.yaw-yt>Math.PI)f.yaw-=2*Math.PI;if(!wk&&m>.35&&o.fol<0&&!st.commit)yt=rear?yt:mix(yt,Math.abs(ph)>1.75?(s==='R'?-.35:.25):clamp(ph*.8,-1.1,1.1),m*.85);if(f.u<1||hopY>0)f.yaw+=(yt-f.yaw)*(1-Math.exp(-dt*14));else if(Math.abs(yt-f.yaw)>.5&&sp<.6)f.turn=1}
   if(!air&&lunge&&!o.lg&&o.fol<0&&st.ttc<.33&&hopY<=0){const f=foot.R;if(f.u>=1||f.u<.6){o.lg=1;o.sideL=side?(st.C.x<0?-1:1):0;f.sx=f.x;f.sz=f.z;f.u=0;f.d=clamp(st.ttc-.04,.13,.28);f.h=.11;f.lunge=1}}
   const go=(s,k,d,ht)=>{const f=foot[s];f.sx=f.x;f.sz=f.z;f.u=0;f.turn=0;f.k=k;f.d=d;f.h=ht};
   o.swing=foot.R.u<1||foot.L.u<1;
   if(!air&&hopY<=0&&!(o.lg&&o.fol<0)){
    const along=s=>(foot[s].x-st.x)*dir[0]+(foot[s].z-st.z)*dir[1];
-   if(moving){const a1=foot.R.u,b1=foot.L.u,act=a1<1&&(b1>=1||a1<=b1)?'R':b1<1?'L':null,rdy=!act||foot[act].u>(run?.86:foot[act].k==='close'?.8:.94);
+   if(!wk)o.wt=1;if(wk){o.sl=clamp(.34+.18*sp,.4,.7);const T_=o.sl/sp;o.wt=(o.wt||0)+dt/T_;const n_=o.wn==='R'?'L':'R';if(o.wt>=1&&foot[o.wn||'R'].u>=.97){o.wt=0;o.wn=foot.R.u>=1&&foot.L.u>=1&&along('R')<along('L')-.12?'R':foot.R.u>=1&&foot.L.u>=1&&along('L')<along('R')-.12?'L':n_;go(o.wn,'walk',clamp(T_*.76,.2,.5),.045)}for(const s of'RL')if(foot[s].u>=1&&along(s)<-.62&&foot[s==='R'?'L':'R'].u>.5){o.wn=s;o.wt=0;go(s,'walk',.24,.05)}}
+   else if(moving){const a1=foot.R.u,b1=foot.L.u,act=a1<1&&(b1>=1||a1<=b1)?'R':b1<1?'L':null,rdy=!act||foot[act].u>(run?.86:foot[act].k==='close'?.8:.94);
     if(rdy){let s,k,sc=0;if(o.sq&&o.sq.length&&st.ttc!=null&&o.fol<0){[s,k]=o.sq[0];sc=1}else if(run){s=act?(act==='R'?'L':'R'):along('R')<along('L')?'R':'L';k='run'}else{const last=act?foot[act].k:null;if(last==='lead'||!last&&along(ld)-along(tr)>.5){s=tr;k='close'}else{s=ld;k='lead'}}
      if(foot[s].u>=1&&!(lunge&&s==='R'&&o.fol<0&&st.ttc<.42)){if(sc)o.sq.shift();go(s,k,sc?o.sd:dur,k==='run'?.09+.035*sp:k==='lead'?.06+.01*sp:.05+.015*sp)}}
     // 支撑脚拖得太远就立刻跟上
@@ -343,9 +374,11 @@ function make(idx,par,rcol,print){
     else if(st.C&&!st.commit&&st.ttc>.4&&st.mode==='play'&&!o.swing&&o.fol<0){o.pat=(o.pat||0)+dt;if(o.pat>.12){o.pat=0;o.pf=o.pf==='R'?'L':'R';go(o.pf,null,.16,.035)}}}}
   for(const s of'RL'){const f=foot[s];f.lx=f.x-st.x;f.lz=f.z-st.z;if(hopY>0)f.y=Math.max(f.y,hopY)}
   // 迈步时重心随之起伏
-  {const a=foot.R.u<1?Math.sin(foot.R.u*Math.PI):0,b=foot.L.u<1?Math.sin(foot.L.u*Math.PI):0;o.bob=mix(o.bob||0,(run?(a+b)*.05-.03:(foot.R.k==='close'&&foot.R.u<1||foot.L.k==='close'&&foot.L.u<1?(a+b)*.085:-(a+b)*.05)-.02)*m,1-Math.exp(-dt*25))}
+  {const a=foot.R.u<1?Math.sin(foot.R.u*Math.PI):0,b=foot.L.u<1?Math.sin(foot.L.u*Math.PI):0;o.bob=mix(o.bob||0,wk?(a+b)*.022-.02:(run?(a+b)*.05-.03:(foot.R.k==='close'&&foot.R.u<1||foot.L.k==='close'&&foot.L.u<1?(a+b)*.085:-(a+b)*.05)-.02)*m,1-Math.exp(-dt*25))}
   if(hopY>0)cur[1]=Math.min(cur[1],.0);
-  const ci=cur.slice();ci[1]+=hopY+o.bob;if(air&&o.fol<0&&o.ty!=='J')ci[7]-=.16;o.solve(ci,dt*60);swoosh(dt)};
- o.strike=(C,kind,serve)=>{if(o.dv){o.dv.C=C.clone();o.snapC=C.clone();o.shot={kind,ty:'D'};return}const ty=serve?'l':o.ty||type(C,kind);o.ty=null;const ks=serve?null:swing(C,kind,ty);o.snapNow=serve?contact(PZ.shit,C,V(.1,-.75,-.6)):ks[ks.length-1][1];o.snap=o.snapNow;o.snapC=C.clone();o.shot={kind:serve&&kind==='drop'?'drop':kind,ty};o.K=[...(ks?ks.slice(0,-1):[[-.1,PZ.sload]]),...follow(o.snapNow,o.shot)];o.fol=0;o.sid=1};
+  const ci=cur.slice();ci[1]+=hopY+o.bob;if(air&&o.fol<0&&o.ty!=='J')ci[7]-=.16;
+  if(Math.abs(o.wy)>.001){for(const i of[0,9,12,15,18]){const[a,b]=rot(ci[i],ci[i+2]);ci[i]=a;ci[i+2]=b}ci[3]+=o.wy;ci[6]+=o.wy}{const[a,b]=rot(-.6,.35);o.poleL=V(a,-.75,b)}
+  avoid(ci,dt,st);o.solve(ci,dt*60);swoosh(dt)};
+ o.strike=(C,kind,serve)=>{if(o.dv){o.dv.C=C.clone();o.snapC=C.clone();o.shot={kind,ty:'D'};return}const ty=serve?'sv':o.ty||type(C,kind);o.ty=null;const ks=serve?null:swing(C,kind,ty);o.snapNow=serve?contact(PZ.sv3,C,SR.clone()):ks[ks.length-1][1];o.snap=o.snapNow;o.snapC=C.clone();o.shot={kind:serve&&kind==='drop'?'drop':kind,ty};o.K=serve?serveK(C,kind).map((k,i)=>i===3?[0,o.snapNow]:k):[...ks.slice(0,-1),...follow(o.snapNow,o.shot)];o.fol=0;o.sid=1};
  return o}
 return{make,PZ}};
