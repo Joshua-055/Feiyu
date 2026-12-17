@@ -111,7 +111,7 @@ summary{margin-top:14px;min-height:36px;cursor:pointer;color:var(--dim);font-siz
 </div></main>
 
 <script src="three.min.js"></script><script src="peerjs.min.js"></script>
-<script src="human.js?v=22"></script><script src="sound.js?v=22"></script>
+<script src="human.js?v=23"></script><script src="sound.js?v=23"></script>
 <script>
 (async()=>{
 const $=i=>document.getElementById(i),T=window.THREE;
@@ -668,9 +668,9 @@ let errN=0;function loop(t){if(lt)watch(Math.min(200,t-lt));const dt=Math.min(.0
 function remote(p,dt){const R=NW.R;if(st.ph!=='rally')return;if(!R||ct-R.at>.6){walk(p,p.x,p.z,0,dt);p.vy=0;p.y=0;return}
  const a=Math.min(.14,ct-R.at)*lv().ts,X=R.x+R.vx*a,Z=R.z+R.vz*a,k=1-Math.exp(-dt*22);p.vx+=(R.vx+clamp((X-p.x)*9,-6,6)-p.vx)*k;p.vz+=(R.vz+clamp((Z-p.z)*9,-6,6)-p.vz)*k;
  const y=R.y>0||R.vy>0?Math.max(0,R.y+R.vy*a-.5*G*a*a):0;if(y>0){p.y+=(y-p.y)*.4;p.vy=G*dt}else{p.vy=0;p.y=p.y>.02?p.y*.8:0;if(p.y)p.vy=G*dt}}
-function netOut(dt){NW.sT-=dt;if(NW.sT<=0&&!st.paused){NW.sT=.033;if(st.ph==='rally'){const p=me,e=p._e;wire({t:'s',p:[-p.x,p.y,-p.z,-p.vx,p.vy,-p.vz].map(r3),j:p.jmp&&p.wind<=0?r3(p.ja):null,e:e&&e.C?[...e.C.toArray().map(r3),r3(e.ttc||0),e.commit?1:0,e.kind||'clear',e.jump?1:0,e.q&&e.q.zone||'',e.q?r3(-e.q.x):0,e.q?r3(-e.q.z):0,e.hd?1:0]:null})}}
+function netOut(dt){NW.sT-=dt;if(NW.sT<=0&&!st.paused){NW.sT=NW.rl?.066:.033;if(st.ph==='rally'){const p=me,e=p._e;wire({t:'s',p:[-p.x,p.y,-p.z,-p.vx,p.vy,-p.vz].map(r3),j:p.jmp&&p.wind<=0?r3(p.ja):null,e:e&&e.C?[...e.C.toArray().map(r3),r3(e.ttc||0),e.commit?1:0,e.kind||'clear',e.jump?1:0,e.q&&e.q.zone||'',e.q?r3(-e.q.x):0,e.q?r3(-e.q.z):0,e.hd?1:0]:null})}}
  }
-setInterval(()=>{if(!NW.on||!NW.c)return;wire({t:'pi',n:performance.now()});if(performance.now()-NW.seen>9000)netLost('连线断了');const l=$('lag');l.hidden=!nt();l.textContent='延迟 '+Math.round(NW.lat*1000)+' 毫秒'},1000);
+setInterval(()=>{if(!NW.on||!NW.c)return;wire({t:'pi',n:performance.now()});if(performance.now()-NW.seen>9000)netLost('连线断了');const l=$('lag');l.hidden=!nt();l.textContent='延迟 '+Math.round(NW.lat*1000)+' 毫秒'+(NW.rl?'（中转）':'')},1000);
 const KINDS=['clear','smash','drop','lift'],ZN=['front','fore','head','bhr','mid','side'],txt=(v,n)=>String(v??'').replace(/[\u0000-\u001f]/g,'').slice(0,n);
 function netGot(m){NW.seen=performance.now();if(!m||typeof m!=='object')return;
  if(m.t==='pi'){wire({t:'po',n:m.n});return}
@@ -699,22 +699,62 @@ function netIn(){if(st.paused){const i=NW.q.findIndex(m=>m.t==='pause'||m.t==='b
 function netGo(){NW.me=NW.op=0;const s=R()<.5;NW.d=+cfg.nd;wire({t:'go',d:NW.d,p:+cfg.np===21?21:11,s:s?0:1,name:cfg.nn});netStart(+cfg.np===21?21:11,s?me:op)}
 function netStart(p,srv){NW.p0=NW.p0||cfg.p;cfg.p=p;NW.me=NW.op=0;NW.R=null;NW.q=NW.q.filter(m=>m.t!=='re'&&m.t!=='hi');start(srv)}
 function netLost(t){const was=NW.on;netOff();if(was){home();$('mt').textContent=t;$('mp').textContent='可以重新开房间再打。'}}
-function netOff(){const c=NW.c,p=NW.peer;NW.on=0;NW.c=NW.peer=null;NW.q=[];NW.R=null;NW.me=NW.op=0;NW.ls=[];if(NW.p0){cfg.p=NW.p0;NW.p0=0}$('lag').hidden=true;try{c&&c.close()}catch(e){}setTimeout(()=>{try{p&&p.destroy()}catch(e){}},300)}
+function netOff(){const c=NW.c,p=NW.peer;NW.on=0;NW.rl=0;clearTimeout(NW.jt);NW.c=NW.peer=null;NW.q=[];NW.R=null;NW.me=NW.op=0;NW.ls=[];if(NW.p0){cfg.p=NW.p0;NW.p0=0}$('lag').hidden=true;try{c&&c.close()}catch(e){}RL.stop();setTimeout(()=>{try{p&&p.destroy()}catch(e){}},300)}
+/* ---------- 中转：两边网络不能直接打通时，改走公开的 MQTT 网页通道（wss，和普通网页一样的连线） ---------- */
+const RELAYS=window.FEIYU_RELAY||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'],RT_='feiyu-duel/v1/',rid=()=>Math.random().toString(36).slice(2,10);
+/* 最小的 MQTT 3.1.1 客户端：只用 QoS 0 的订阅和发布，断了自动重连 */
+function mqtt(url,subs,got,up){const E=new TextEncoder(),D=new TextDecoder(),S=t=>{const b=E.encode(t);return[b.length>>8,b.length&255,...b]},pk=(h,b)=>{const l=[];let n=b.length;do{let d=n%128;n=n/128|0;if(n)d|=128;l.push(d)}while(n);return new Uint8Array([h,...l,...b])};let ws,buf=new Uint8Array(0),dead=0,tm,ready=0;
+ const M={url,get ok(){return ready},pub(t,o){if(ready&&ws.readyState===1)try{ws.send(pk(0x30,[...S(t),...E.encode(JSON.stringify(o))]))}catch(e){}},stop(){dead=1;clearInterval(tm);ready=0;try{ws&&ws.readyState===1&&ws.send(new Uint8Array([0xe0,0]));ws&&ws.close()}catch(e){}}};
+ const read=()=>{for(;;){if(buf.length<2)return;let n=0,m=1,i=1,b;do{if(i>=buf.length)return;b=buf[i++];n+=(b&127)*m;m*=128}while(b&128&&i<5);if(buf.length<i+n)return;const h=buf[0]>>4,p=buf.subarray(i,i+n);buf=buf.slice(i+n);
+  if(h===2){if(p[1]===0){ws.send(pk(0x82,[0,1,...subs.flatMap(t=>[...S(t),0])]))}else ws.close()}else if(h===9){ready=1;up&&up(M)}
+  else if(h===3&&p.length<9000){const tl=p[0]<<8|p[1];try{got(D.decode(p.subarray(2,2+tl)),JSON.parse(D.decode(p.subarray(2+tl))),M)}catch(e){}}}};
+ const go=()=>{if(dead)return;buf=new Uint8Array(0);try{ws=new WebSocket(url,'mqtt')}catch(e){return}ws.binaryType='arraybuffer';ws.onopen=()=>ws.send(pk(0x10,[...S('MQTT'),4,2,0,90,...S('fy'+rid()+rid())]));ws.onmessage=e=>{const a=new Uint8Array(e.data),c=new Uint8Array(buf.length+a.length);c.set(buf);c.set(a,buf.length);buf=c;read()};ws.onclose=()=>{ready=0;if(!dead)setTimeout(go,1200)};ws.onerror=()=>{}};
+ tm=setInterval(()=>{if(ready&&ws.readyState===1)ws.send(new Uint8Array([0xc0,0]))},30000);go();return M}
+/* 跑在中转上的连线，用法和直连一样。重要消息（击球、比分）编号、确认、补发，不会漏也不会乱序 */
+function relayConn(pub,peer){const H={},o={open:false,relay:1,peer};let sq=0,ex=0,un=[],wait={},tm=0;const em=(e,x)=>(H[e]||[]).forEach(f=>f(x));
+ o.on=(e,f)=>{(H[e]=H[e]||[]).push(f);return o};o.start=()=>{if(o.open)return;o.open=true;tm=setInterval(()=>{const now=performance.now();for(const u of un.slice(0,8))if(now-u.t>350+NW.lat*2500){u.t=now;pub({d:u.m,k:u.k})}},120);em('open')};
+ o.send=m=>{if(m.t==='s'||m.t==='pi'||m.t==='po')pub({d:m});else{const u={k:sq++,m,t:performance.now()};un.push(u);pub({d:m,k:u.k})}};
+ o.recv=p=>{if(p.x){o.shut();return}if(typeof p.a==='number')un=un.filter(u=>u.k>p.a);if(p.d==null)return;if(typeof p.k!=='number'){em('data',p.d);return}if(p.k>=ex&&p.k<ex+200)wait[p.k]=p.d;while(wait[ex]!==undefined){const d=wait[ex];delete wait[ex++];em('data',d)}pub({a:ex-1})};
+ o.shut=()=>{if(tm){clearInterval(tm);tm=0}if(o.open){o.open=false;em('close')}};o.close=()=>{if(o.open){for(const u of un)pub({d:u.m,k:u.k});pub({x:1})}o.open=false;clearInterval(tm);tm=0};return o}
+const RL={m:[],stop(){const m=RL.m;RL.m=[];clearInterval(RL.tm);setTimeout(()=>m.forEach(q=>q.stop()),250)}};
+/* 开房的一方：在每条中转上等人 */
+function relayHost(code,up){const T=RT_+code+'/',me_=rid();RL.stop();RL.m=RELAYS.map(u=>mqtt(u,[T+'h'],(t,p,M)=>{const g=String(p.i||'').slice(0,20);if(!g)return;const to=x=>M.pub(T+g,x);
+  if(p.q){to({r:p.q,f:NW.on&&!(NW.c&&NW.c.peer===g)?1:0});return}
+  if(p.j){if(NW.on&&!(NW.c&&NW.c.peer===g)){to({f:1});return}if(!(NW.c&&NW.c.peer===g)){const c=relayConn(to,g);c.M=M;link(c);to({o:1});c.start()}else to({o:1});return}
+  if(NW.c&&NW.c.peer===g&&NW.c.recv)NW.c.recv(p)},up))}
+/* 加入的一方：同时量每条中转的快慢，需要时用最快的那条 */
+function relayGuest(code){const T=RT_+code+'/',g=rid();RL.stop();RL.rt=new Map();RL.full=0;let c=null;
+ RL.m=RELAYS.map(u=>mqtt(u,[T+g],(t,p,M)=>{if(p.r){const v=RL.rt.get(M)||[];v.push(performance.now()-p.r);RL.rt.set(M,v);if(p.f)RL.full=1;return}if(!c||c.M!==M)return;if(p.f){RL.full=1;return}if(p.o){c.start();return}c.recv(p)}));
+ const ask_=()=>RL.m.forEach(M=>M.pub(T+'h',{i:g,q:performance.now()}));RL.tm=setInterval(ask_,350);
+ RL.best=()=>{let b=null;for(const[M,v]of RL.rt){const w=[...v].sort((a,b)=>a-b)[v.length>>1];if(M.ok&&(!b||w<b.w))b={M,w}}return b};
+ RL.join=()=>{const b=RL.best();if(!b)return null;clearInterval(RL.tm);c=relayConn(x=>b.M.pub(T+'h',{i:g,...x}),'h');c.M=b.M;const j=()=>b.M.pub(T+'h',{i:g,j:1});j();const t=setInterval(()=>c.open||!RL.m.length?clearInterval(t):j(),500);return c}}
 const PID='feiyu-duel-v1-',rs=t=>$('rs').textContent=t;
-function mkPeer(id){const q=window.FEIYU_PEER||{};return id?new Peer(id,{debug:0,...q}):new Peer({debug:0,...q})}
-function link(c){NW.c=c;c.on('open',()=>{NW.on=1;NW.seen=performance.now();wire({t:'hi',n:cfg.nn});for(let i=0;i<4;i++)setTimeout(()=>wire({t:'pi',n:performance.now()}),i*120);if(!NW.host)rs('连上了，准备开始…')});c.on('data',netGot);c.on('close',()=>{if(NW.c===c)netLost((NW.name||'朋友')+' 离开了')});c.on('error',()=>{})}
+/* 内建的 turn.peerjs.com 已停止服务，只留 STUN；window.FEIYU_TURN 可以放自己的 TURN */
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},...(window.FEIYU_TURN||[])]};
+function mkPeer(id){const q={config:ICE,...(window.FEIYU_PEER||{})};return id?new Peer(id,{debug:0,...q}):new Peer({debug:0,...q})}
+function link(c){NW.c=c;NW.rl=!!c.relay;const up=()=>{NW.on=1;NW.seen=performance.now();wire({t:'hi',n:cfg.nn});for(let i=0;i<4;i++)setTimeout(()=>wire({t:'pi',n:performance.now()}),i*120);if(!NW.host)rs('连上了，准备开始…')};c.open?up():c.on('open',up);c.on('data',netGot);c.on('close',()=>{if(NW.c===c)netLost((NW.name||'朋友')+' 离开了')});c.on('error',()=>{})}
 const PE={'peer-unavailable':'找不到这个房间。请核对房号，或让朋友重新开房。','network':'连不上配对服务器，请检查网络后再试。','server-error':'配对服务器现在没有回应，过一会儿再试。','browser-incompatible':'这个浏览器不支持联机，请换 Chrome、Edge 或 Safari。'};
 function roomUI(code){menu('和朋友联机','两个人各用自己的设备，一人开房，另一人输入房号。','');$('opts').hidden=$('alt').hidden=$('go').hidden=$('how').hidden=$('nb').hidden=true;$('room').hidden=false;$('rset').hidden=false;$('rw').hidden=true;$('quit').hidden=false;$('quit').textContent='返回';$('nn').value=cfg.nn||'';if(code)$('jc').value=code;rs('');$(cfg.nn?'mk':'nn').focus({preventScroll:true})}
 const nick=()=>{cfg.nn=txt($('nn').value.trim(),10);save()};
 $('nb').hidden=!window.Peer;$('nb').onclick=()=>roomUI();
-$('mk').onclick=function mk(){nick();audio();netOff();NW.host=1;const code=String(1e5+R()*9e5|0);rs('正在开房间…');const p=NW.peer=mkPeer(PID+code);
- p.on('open',()=>{$('rset').hidden=true;$('rw').hidden=false;$('rc').textContent=code;rs('把房号告诉朋友，等他加入。这个页面不要关，也不要切走。')});
- p.on('connection',c=>{if(NW.c){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),300)});return}link(c)});
+$('mk').onclick=function mk(){nick();audio();netOff();NW.host=1;const code=String(1e5+R()*9e5|0);rs('正在开房间…');const p=NW.peer=mkPeer(PID+code);let shown=0;
+ const show=()=>{if(NW.peer!==p||shown||NW.on)return;shown=1;$('rset').hidden=true;$('rw').hidden=false;$('rc').textContent=code;rs('把房号告诉朋友，等他加入。不同网络也可以。这个页面不要关，也不要切走。')};
+ p.on('open',()=>{show();relayHost(code)});
+ p.on('connection',c=>{c.on('open',()=>{if(NW.on||NW.peer!==p){c.send({t:'full'});setTimeout(()=>c.close(),300);return}link(c)})});
  p.on('disconnected',()=>{if(NW.peer===p&&!p.destroyed)setTimeout(()=>{try{p.reconnect()}catch(e){}},1500)});
- p.on('error',e=>{if(NW.peer!==p||NW.on)return;if(e.type==='unavailable-id'){p.destroy();mk();return}$('rset').hidden=false;$('rw').hidden=true;rs(PE[e.type]||'开房失败，请再试一次。')})};
-$('jf').onsubmit=e=>{e.preventDefault();nick();audio();const code=$('jc').value.replace(/\D/g,'');if(code.length!==6){rs('房号是 6 位数字。');return}netOff();NW.host=0;rs('正在连接…');const p=NW.peer=mkPeer();let done=0;
- p.on('open',()=>{const c=p.connect(PID+code,{reliable:true,serialization:'json'});link(c);c.on('open',()=>done=1);c.on('data',m=>{if(m&&m.t==='full'){NW.c=null;NW.on=0;roomUI(code);rs('房间已经有两个人了。')}})});
- p.on('error',e=>{if(NW.peer===p&&!NW.on){done=1;rs(PE[e.type]||'连接失败，请再试一次。')}});setTimeout(()=>{if(NW.peer===p&&!done&&!NW.on)rs('连不上朋友。两边的网络可能挡住了直连，换成手机热点再试。')},15000)};
+ p.on('error',e=>{if(NW.peer!==p||NW.on||shown)return;if(e.type==='unavailable-id'){p.destroy();mk();return}relayHost(code,show);setTimeout(()=>{if(NW.peer===p&&!shown&&!NW.on)rs(PE[e.type]||'开房失败，请再试一次。')},7000)});
+ setTimeout(()=>{if(NW.peer===p&&!shown&&!RL.m.length)relayHost(code,show)},5000)};
+/* 加入：先直接连；4 秒还不通就改走中转 */
+$('jf').onsubmit=e=>{e.preventDefault();nick();audio();const code=$('jc').value.replace(/\D/g,'');if(code.length!==6){rs('房号是 6 位数字。');return}netOff();NW.host=0;rs('正在连接…');const p=NW.peer=mkPeer(),t0=performance.now();let dc=null,miss=0;const alive=()=>NW.peer===p&&!NW.on;
+ const full=()=>{NW.on=0;NW.c=null;netOff();roomUI(code);rs('房间已经有两个人了。')};
+ relayGuest(code);
+ p.on('open',()=>{const c=dc=p.connect(PID+code,{reliable:true,serialization:'json'});let used=0;c.on('open',()=>{if(!alive()||NW.c){c.close();return}used=1;RL.stop();link(c)});c.on('data',m=>{if(used&&m&&m.t==='full')full()})});
+ p.on('error',e=>{if(e.type==='peer-unavailable')miss=1});
+ const tick=()=>{if(!alive()||NW.c)return;const t=performance.now()-t0,b=RL.best();
+  if(RL.full){full();return}
+  if(b&&t>(miss||window.FEIYU_FORCE?1500:4000)){rs('直接连不通，改用中转连线…');try{dc&&dc.close()}catch(e){}const c=RL.join();if(c){link(c);NW.jt=setTimeout(()=>{if(NW.peer===p&&!NW.on){netOff();rs('中转也没连上，请再按一次“加入”。')}},9000);return}}
+  if(t>14000){const any=RL.m.some(M=>M.ok);netOff();rs(any?'找不到这个房间。请核对房号，并确认朋友的页面还开着。':'连不上服务器，请检查网络后再试。');return}
+  if(t>4500)rs('还在找房间…');NW.jt=setTimeout(tick,300)};NW.jt=setTimeout(tick,600)};
 $('cp').onclick=async()=>{const u=location.href.split('#')[0]+'#'+$('rc').textContent;try{await navigator.clipboard.writeText(u);$('cp').textContent='已复制，发给朋友吧'}catch(e){rs(u)}setTimeout(()=>$('cp').textContent='复制邀请链接',2500)};
 addEventListener('pagehide',()=>{if(NW.on)wire({t:'bye'})});
 

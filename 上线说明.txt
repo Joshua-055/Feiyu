@@ -17,7 +17,7 @@
 - 直接双击 index.html 打不开游戏，一定要放到网站上。
   想先在电脑测试：在这个文件夹执行 python -m http.server 8000，
   再打开 http://localhost:8000
-- 配对用的是 PeerJS 的免费公共服务器，比赛数据由两台设备直接互传。
-  学校或公司网络可能会挡住，连不上时换手机热点试试。
+- 配对用的是 PeerJS 的免费公共服务器。能直连时，比赛数据由两台设备直接互传；
+  不能直连时，自动改走公开的 MQTT 中转（EMQX、HiveMQ、Mosquitto），名字和比赛数据会经过那里，名字不要填真实资料。
 - sounds.wav 里的击球声来自 SoundDino，公开宣传或商用前请先确认授权；鞋底和脚步声来自 BigSoundBank（CC0）。
 - 使用的开源项目：three.js（MIT）、PeerJS（MIT）、MakeHuman 人体模型（CC0）。
