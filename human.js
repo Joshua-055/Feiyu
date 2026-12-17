@@ -1,7 +1,7 @@
 /* 真人骨骼模型 + 羽毛球动作系统。人体网格来自 MakeHuman（CC0）。局部坐标：前方 -z，右手 +x */
 window.Human=H=>{
 const T=THREE,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
-const raw=Uint8Array.from(atob(H.d),c=>c.charCodeAt(0)).buffer;H.d=null;
+const raw=H.raw||Uint8Array.from(atob(H.d),c=>c.charCodeAt(0)).buffer;H.d=H.raw=null;
 const UP=V(0,1,0),FW=V(0,0,-1);
 function cloth(draw,w=512,h=512){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
 function geo(d,bonesOff){const g=new T.BufferGeometry(),n=d.n,P=new Int16Array(raw,d.pos,n*3),p=new Float32Array(n*3);for(let i=0;i<n*3;i++)p[i]=P[i]/16000;
