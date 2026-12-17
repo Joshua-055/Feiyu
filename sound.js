@@ -37,7 +37,7 @@ const S={
 root.SND=S;
 /* 播放器 */
 const REAL={"h0":[[0.0,0.621],[0.651,0.621],[1.302,0.621],[1.953,0.621],[2.604,0.621],[3.255,0.621]],"h1":[[3.906,0.621],[4.557,0.621],[5.208,0.621],[5.859,0.621],[6.51,0.621],[7.161,0.621]],"h2":[[7.812,0.621],[8.463,0.621],[9.114,0.621],[9.765,0.621],[10.416,0.621]],"h3":[[11.067,0.621],[11.718,0.621],[12.369,0.621],[13.02,0.621],[13.671,0.621]],"sq":[[14.322,0.21363],[14.56563,0.16872],[14.76434,0.11384],[14.90819,0.11884],[15.05703,0.14628],[15.23331,0.11134],[15.37466,0.18369],[15.58834,0.12881],[15.74716,0.15875],[15.93591,0.14628],[16.11219,0.16125],[16.30344,0.16872]],"st":[[16.50216,0.16137],[16.69353,0.16137],[16.88491,0.16137],[17.07628,0.16137],[17.26766,0.16137],[17.45903,0.16137],[17.65041,0.16137],[17.84178,0.16137]]};
-root.makeAudio=()=>{let real=null;const file=fetch('sounds.wav?v=24').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);let ac,out,wet,amb,B={},on=true,ready=false,ag;const last={};
+root.makeAudio=()=>{let real=null;const file=fetch('sounds.wav?v=26').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);let ac,out,wet,amb,B={},on=true,ready=false,ag;const last={};
  const A={get ok(){return ready},get real(){return !!real},peek(){return[ac,out]},
   start(){if(ac){if(ac.state==='suspended')ac.resume().catch(()=>{});return}
    try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}ac.resume&&ac.resume().catch(()=>{});
