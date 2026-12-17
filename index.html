@@ -68,7 +68,7 @@ fieldset button{flex:1;background:#1a4650;border-radius:8px;font-size:15px}
 fieldset button[aria-pressed=true]{background:#f3faf6;color:#10272c;font-weight:600}
 #go{width:100%;margin-top:20px;background:var(--me);color:#10272c;font-size:19px;font-weight:700;border-radius:8px;min-height:54px}
 #quit{width:100%;margin-top:8px;background:none;text-decoration:underline}
-#how{font-size:14px}
+#how{font-size:14px}#menu #fdt{font-size:14px;margin:6px 0 0}
 #alt{display:flex;gap:8px;margin-top:8px}#alt button{flex:1;background:#1a4650;border-radius:8px}
 summary{margin-top:14px;min-height:36px;cursor:pointer;color:var(--dim);font-size:15px}
 #drills{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}#drills[hidden]{display:none}#drills button{background:#1a4650;border-radius:8px;padding:8px 10px;text-align:left;line-height:1.35}#drills small{display:block;color:var(--dim);font-size:13px}
@@ -86,7 +86,7 @@ summary{margin-top:14px;min-height:36px;cursor:pointer;color:var(--dim);font-siz
  <div id="stats" hidden></div>
  <div id="opts">
  <fieldset id="fm"><legend>模式</legend><button data-v="0">普通比赛</button><button data-v="1">锦标赛</button></fieldset><ol id="cup" hidden></ol>
- <fieldset id="fd"><legend>对手</legend><button data-v="0">新手</button><button data-v="1">校队</button><button data-v="2">国手</button></fieldset>
+ <fieldset id="fd"><legend>对手</legend><button data-v="0">新手</button><button data-v="1">校队</button><button data-v="2">国手</button></fieldset><p id="fdt"></p>
  <fieldset id="fs"><legend>对手打法</legend><button data-v="0">均衡</button><button data-v="1">进攻</button><button data-v="2">防守</button><button data-v="3">网前</button></fieldset>
  <fieldset id="fp"><legend>先到几分</legend><button data-v="11">11 分</button><button data-v="21">21 分</button></fieldset>
  <details id="more"><summary>更多设置</summary>
@@ -111,7 +111,7 @@ summary{margin-top:14px;min-height:36px;cursor:pointer;color:var(--dim);font-siz
 </div></main>
 
 <script src="three.min.js"></script><script src="peerjs.min.js"></script>
-<script src="human.js?v=20"></script><script src="sound.js?v=20"></script>
+<script src="human.js?v=21"></script><script src="sound.js?v=21"></script>
 <script>
 (async()=>{
 const $=i=>document.getElementById(i),T=window.THREE;
@@ -387,14 +387,14 @@ const held=p=>{const b=p.h.bones[p.lh??(p.lh=p.h.bones.findIndex(b=>b.name==='ha
 const here=p=>Math.hypot(p.tx-p.x,p.tz-p.z)<.3&&Math.abs(p.h.wy||0)<.35;
 const score=p=>p===me?st.sm:st.so;
 function spots(){const s=st.srv,r=other(s),x=s.s*(score(s)%2?-1:1)*.85;s.tx=x;s.tz=s.s*2.7;r.tx=-x;r.tz=-s.s*4.1}
-function setup(){st.pk=null;$('skip').hidden=true;$('keys').classList.remove('dk');spots();me.srvQ=null;me.srvA=op.srvA=me.rel=op.rel=null;me.srvT=op.srvT=0;const s=st.srv;if(s===me)me.hold=null;me.plan=op.plan=null;
+function setup(){st.pk=null;st.rd=null;$('skip').hidden=true;$('keys').classList.remove('dk');spots();me.srvQ=null;me.srvA=op.srvA=me.rel=op.rel=null;me.srvT=op.srvT=0;const s=st.srv;if(s===me)me.hold=null;me.plan=op.plan=null;
  st.ph='serve';st.t=0;st.rally=0;NW.R=null;NW.rest=0;st.net=false;st.last=null;ring.visible=false;tp.length=0;me.wind=op.wind=0;me.lock=0;board();
  if(s===me&&!st.demo)say('你发球','按 J 发高远，按 L 发网前；按住左右控制落点',0);else $('msg').classList.remove('on')}
 function launch(p,kind,tx,td,max,margin,c,q,v0){
  const v=v0||solve(kind,c,tx,-p.s*td,max,margin);ball.p.copy(c);ball.v.copy(v);st.v0=v.length();st.last=p;st.step=0;st.rally++;tp.length=0;
  const a=c.clone(),b=v.clone();st.path=[];while(a.y>.03&&st.path.length<900){fly(a,b);st.path.push(a.x,a.y,a.z)}
  ring.position.x=a.x;ring.position.z=a.z;ring.visible=!st.demo&&p===op;
- me.plan=op.plan=me.est=op.est=null;me.side=op.side=0;me.bs=op.bs=me.wd=op.wd=null;me.tn=me.tj=null;me.inN=0;p.jl=p.jmp;p.jmp=0;p.h.strike(local(p,c),kind,st.isServe);NW.acc=NW.rest=0;if(nt()&&p===me){const T_=Math.max(.2,st.path.length/3*DT*.75);NW.rate=T_/(T_+Math.min(.5,2*NW.lat*lv().ts));wire({t:'hit',c:mir(c),v:mir(v),k:kind,sv:st.isServe?1:0,x:r3(-p.x),z:r3(-p.z)})}p.hitC=c.clone();p.wind=0;p.sw=0;const o=other(p);if(Math.hypot(o.vx,o.vz)<2.2)o.h.split();A.hush(true);return v.length()*3.6}
+ if(p===me)remember();else{st.rd=null;if(p===op)guess()}me.plan=op.plan=me.est=op.est=null;me.side=op.side=0;me.bs=op.bs=me.wd=op.wd=null;me.tn=me.tj=null;me.inN=0;p.jl=p.jmp;p.jmp=0;p.h.strike(local(p,c),kind,st.isServe);NW.acc=NW.rest=0;if(nt()&&p===me){const T_=Math.max(.2,st.path.length/3*DT*.75);NW.rate=T_/(T_+Math.min(.5,2*NW.lat*lv().ts));wire({t:'hit',c:mir(c),v:mir(v),k:kind,sv:st.isServe?1:0,x:r3(-p.x),z:r3(-p.z)})}p.hitC=c.clone();p.wind=0;p.sw=0;const o=other(p);if(Math.hypot(o.vx,o.vz)<2.2)o.h.split();A.hush(true);return v.length()*3.6}
 function serve(p,kind,ax){const sh=kind==='drop',bx=-p.x>0?1:-1; // 对角发球区
  const tx=bx*clamp(1.25+ax*bx*.95+gauss()*.12,.2,2.45),c=hold(p);
  st.isServe=true;st.ph='rally';launch(p,sh?'drop':'clear',tx,sh?2.35+R()*.15:6.15+gauss()*.12,60,sh?.14:.5,c);sHit(p,sh?.08:.34);$('msg').classList.remove('on');if(p===me)chip(sh?'网前发球':'高远发球')}
@@ -456,7 +456,7 @@ function hit(p,kind,ax,ay,q,dv){ // q: 0 勉强 1 一般 2 完美
  {const ty=p.h.shot&&p.h.shot.ty;if(ty==='B'||ty==='b'||ty==='bl'||ty==='sb')name='反手'+name;else if(ty==='k'&&kind!=='drop')name='网前扑球';else if(ty==='o'&&p.h.zone==='head')name='头顶'+name}
  if(dv)name=bad?'鱼跃没救成':'鱼跃救球！';if(human){if(kind==='smash'&&!bad)st.top=Math.max(st.top,k);chip(why?name+'失误：'+why:name+(kind==='smash'?' '+Math.round(k)+' km/h':'')+(dv?'':q===2?'　好球':g.gp<g.gt?'　步伐没到位':'　'+(g.e<0?'早了':'晚了')+(q?'一点':'，机会球')),!bad&&kind==='smash'&&hi)}
  if(nt()&&p===me)wire({t:'nm',n:name+(kind==='smash'?' '+Math.round(k)+' km/h':''),s:kind==='smash'&&hi?1:0});
- else if(p===op)chip('对手 '+name+(wk&&kind!=='smash'?'　回高了，机会！':'')+(kind==='smash'?' '+Math.round(k)+' km/h':''))}
+ else if(p===op)chip('对手 '+(st.fk&&!wk?'假动作，':'')+name+(wk&&kind!=='smash'?'　回高了，机会！':'')+(kind==='smash'?' '+Math.round(k)+' km/h':''))}
 function point(w,why){if(st.ph!=='rally')return;if(nt()&&st.last===op)wire({t:'pt',w:w===me?0:1,y:why,a:st.so+(w===op?1:0),b:st.sm+(w===me?1:0)});if(w===op&&st.last===op&&me.hold)why='一直没放开，没挥到拍';st.ph='point';st.t=0;w===me?st.sm++:st.so++;const changed=st.srv!==w;st.srv=w;spots();st.best=Math.max(st.best,st.rally);if(w===me&&st.last===me)st.win++;
  crowdCheer(st.rally>7||w===me?1.15:.85);w.cheer=1.15;other(w).sad=1.15;st.won=w;board();sPoint(w,st.rally>7);
  const cap=cfg.p===11?15:30,a=Math.max(st.sm,st.so),b=Math.min(st.sm,st.so);st.over=!st.demo&&a>=cfg.p&&(a-b>=2||a>=cap);
@@ -482,21 +482,37 @@ function scan(p,speed,react,bh){const P=st.path;let lastOk=null;
  return lastOk}
 function walk(p,tx,tz,sp,dt){const dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz),v=Math.min(sp,d*6),k=1-Math.exp(-dt*9);p.vx+=((d>.02?dx/d*v:0)-p.vx)*k;p.vz+=((d>.02?dz/d*v:0)-p.vz)*k}
 const pace=(p,q,sp)=>{const t=(q.n-st.step)*DT-.2,d=Math.hypot(q.x-p.x,q.z-p.z);return d<.12?sp:clamp(t>.05?d/t*1.12:sp,Math.min(sp,1.9),sp)};
+/* 对手的脑子。等级 0 新手：不读你；1 校队：看站位打空档；2 国手：再加上记住你的习惯、提早移动、假动作。
+   只用已经打出来的球，不看玩家按着哪个方向 */
+const brain=p=>p===op&&!st.demo&&!st.prac&&!nt()?LV.indexOf(lv()):0;
+let HAB=[];
+/* 我方每打出一拍（发球不算），记下从哪里打、打去哪里 */
+function remember(){if(nt()||st.demo||st.prac||st.isServe)return;const n=st.path.length-3;if(n<0||st.path[n+2]>0)return;HAB.unshift({d:Math.abs(me.z)>3.6?1:0,x:clamp(st.path[n]/1.3,-1,1),z:st.path[n+2]>-3?1:-1});if(HAB.length>12)HAB.pop()}
+/* 每次轮到玩家接球时猜一次下一拍的方向；样本不够或没有明显习惯就不猜 */
+function guess(){st.rd=null;if(brain(op)<2||HAB.length<3||R()>.82)return;const d=Math.abs(st.path[st.path.length-1])>4.2?1:0;let w=0,x=0,z=0,k=1;for(const h of HAB){const q=k*(h.d===d?1:.35);w+=q;x+=h.x*q;z+=h.z*q;k*=.8}if(w<1.5)return;x/=w;z/=w;st.rd={x:Math.abs(x)>.34?clamp(x*1.25,-1,1):0,z:Math.abs(z)>.45?z:0}}
+/* 站位打空档：玩家站太后就放短，站太前就打后场，偏一边就打另一边 */
+function openShot(p,q){const b=brain(p);if(!b||q.set)return;q.set=1;const fz=Math.abs(me.z),fx=me.x,y=q.y||1,tr=b>1?.75:.5,dep=Math.abs(q.z);
+ if(q.kind!=='smash'&&q.zone!=='bhr'&&R()<tr){if(fz>4.7)q.kind='drop';else if(fz<3)q.kind='clear'}
+ q.ax=Math.abs(fx)>.45&&R()<tr+.1?-Math.sign(fx):0;
+ if(b>1&&y>2.05&&q.kind==='smash'&&dep>3&&fz>3.6&&R()<.2)q.fake='drop'; // 看起来要杀，其实吊
+ else if(b>1&&q.zone==='front'&&q.kind==='drop'&&fz<3.4&&R()<.22)q.fake='clear'} // 看起来放网，其实推后场
 function ai(p,dt){if(nt()){remote(p,dt);return}const L=lv(),Y=sty(),foe=other(p);
  if(st.prac){walk(p,p.tx,p.tz,2.6,dt);return}
  if(st.ph==='serve'){if(st.srv===p&&here(p)&&here(foe)&&!me.dive&&!op.dive&&(p.srvW=(p.srvW||0)+dt)>.7){p.srvW=0;toss(p,R()<.45?'drop':'clear',R()*2-1)}return}
- if(st.last===p||st.net){st.step*DT<(p.jl?.5:.2)?walk(p,p.x,p.z,0,dt):walk(p,0,p.s*(p.sg>0?Math.min(3.1,Y.bz):Y.bz),L.sp*(p.sg>0?.95:.78),dt);return}
- if(st.step*DT<L.react){walk(p,p.x,p.z,0,dt);return}
+ if(st.last===p||st.net){const g=p===op?st.rd:null,on=g&&!st.net&&st.step>st.path.length/3*.5,gz=Y.bz-(on?g.z*(g.z>0?.75:.6):0);st.step*DT<(p.jl?.5:.2)?walk(p,p.x,p.z,0,dt):walk(p,on?g.x*.8:0,p.s*(p.sg>0?Math.min(3.1,gz):gz),L.sp*(p.sg>0?.95:.78),dt);return}
+ // 猜对了起动快一点，猜反了重心在错的一边，要慢一拍
+ let rt=L.react;if(p===op&&st.rd&&!st.isServe){const n=st.path.length-3,dx=st.path[n]-p.x,nz=st.path[n+2]>-3?1:-1,wr=st.rd.x*dx<-.5||st.rd.z*nz<0&&Math.abs(st.rd.z)>.45,ok=st.rd.x*dx>.2||st.rd.z*nz>.45;rt+=wr?.17:ok?-.04:0}
+ if(st.step*DT<rt){walk(p,p.x,p.z,0,dt);return}
  if(!p.plan){const e=st.path.length-3,ex=st.path[e],ez=st.path[e+2],out=Math.max(Math.abs(ex)-HW,Math.abs(ez)-HL);
   p.plan=plan(p,L.sp,0)||{n:1e9,x:p.x,z:p.z};p.plan.leave=out>.1&&R()<L.judge;{const fn=st.fine&&p===op;p.plan.fail=R()<(L.miss+.12*fat(p)+(fn?.045:0))*Y.ms*(ball.v.length()>25?(fn?3.2:2):1)}
   const dep=p.plan.n<1e8?st.path[p.plan.n*3+2]*p.s:9,y=p.plan.y||1,r=R();{const ps=st.gift?Math.min(.95,.45+.4*L.aggr*Y.ag):Math.min(.85,(dep<4.8?.55:.25)*L.aggr*Y.ag),pm=Math.min(.6,.22*L.aggr*Y.ag);p.plan.kind=y>2.05?(r<ps?'smash':r<ps+(1-ps)*Y.pc?'clear':'drop'):dep<2.6?(r<Y.fr?'drop':'clear'):r<pm?'smash':r<pm+(1-pm)*Y.pc?'clear':'drop'};if(p.plan.zone==='bhr'&&p.plan.kind==='smash')p.plan.kind='clear';p.plan.jump=0;p.jmp=0;if(p.plan.kind==='smash'&&y>2.2&&p.plan.zone!=='bhr'&&p.plan.k>.05&&R()<L.aggr*.75*(1-fat(p))){const P=st.path;for(let n=st.step;n<p.plan.n;n++)if(P[n*3+1]<2.98&&P[n*3+1]>2.7&&P[n*3+2]*p.s>.8&&(n-st.step)*DT>.45&&Math.hypot(P[n*3]-p.plan.x,P[n*3+2]-p.plan.z)<.9){p.plan.jump=1;p.plan.n=n;p.plan.y=P[n*3+1];break}}}
  const q=p.plan;if(L.dive&&!q.leave&&!q.dv&&q.k<-.1&&q.y<1.6&&st.path[st.path.length-1]*p.s>.4){const left=(st.path.length/3-st.step)*DT;if(left<.5){q.dv=1;if(q.z*p.s<3.9&&p.en>.15&&R()<L.dive&&diveAt(p,R()*1.6-.8,0))return}}
  walk(p,q.x,q.z,pace(p,q,L.sp*Y.sp*(1-.3*fat(p))),dt);if(q.leave)return;
  if(p.jmp===1&&p.wind>0&&(q.n-st.step)*DT<=JT){p.jmp=2;p.vy=JV}
- if(st.step>=q.n-(q.jump?52:26)&&p.wind<=0&&p.h.fol<0&&st.step<=q.n+20){p.wind=.4;p.sw=0;if(q.jump){p.jmp=1;p.wind=.65;spend(p,.03)}else if(q.zone==='fore'&&q.y>2&&p.y<=0&&R()<.8)p.vy=1.45;else if(q.zone==='head'&&q.y>2&&p.y<=0)p.vy=1.45}
+ if(st.step>=q.n-(q.jump?52:26)&&p.wind<=0&&p.h.fol<0&&st.step<=q.n+20){openShot(p,q);p.wind=.4;p.sw=0;if(q.jump){p.jmp=1;p.wind=.65;spend(p,.03)}else if(q.zone==='fore'&&q.y>2&&p.y<=0&&R()<.8)p.vy=1.45;else if(q.zone==='head'&&q.y>2&&p.y<=0)p.vy=1.45}
  if(st.step>=q.n&&!q.fail){const c=ball.p,d=Math.hypot(c.x-p.x,c.z-p.z);if(d<1.2&&c.y>.15&&c.y<(p.jmp?3.1:2.7)&&c.z*p.s>.02){
-  const k=c.y<2&&q.kind==='smash'&&c.z*p.s<2.6?'clear':q.kind;
-  const away=foe.x>0?-1:1;hit(p,k,(R()<.4+.15*L.aggr?away:-away)*(.35+R()*.6),R()*.6-.3,1)}}}
+  const k=q.fake||(c.y<2&&q.kind==='smash'&&c.z*p.s<2.6?'clear':q.kind);st.fk=!!q.fake;
+  const away=foe.x>0?-1:1;hit(p,k,q.ax?q.ax*(.5+R()*.45):(R()<.4+.15*L.aggr?away:-away)*(.35+R()*.6),R()*.6-.3,1)}}}
 function input(){let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+stick.x,y=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+stick.y;const l=Math.hypot(x,y);return l>1?{x:x/l,y:y/l}:{x,y}}
 function press(kind){if(st.demo||st.paused)return;
  if(st.ph==='serve'){if(st.srv===me&&st.t>.5&&!me.dive)toss(me,kind==='dive'||kind==='jump'?'clear':kind,input().x);return}
@@ -680,13 +696,13 @@ addEventListener('pagehide',()=>{if(NW.on)wire({t:'bye'})});
 
 /* ---------- 菜单 ---------- */
 function pick(id,k){const bs=[...$(id).querySelectorAll('button')],r=()=>bs.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===+cfg[k]));bs.forEach(b=>b.onclick=()=>{cfg[k]=+b.dataset.v;save();r()});r()}
-function modeUI(){const c=+cfg.m===1;$('fd').hidden=$('fs').hidden=c;$('cup').hidden=!c;$('cup').innerHTML=CUP.map((q,i)=>`<li class="${i===cfg.cup?'now':i>cfg.cup?'no':''}"><span>${q.t}　${q.n}</span><span>${i<cfg.cup?'已过关':STY[q.s].n+'，'+LV[q.d].n}</span></li>`).join('');if(st.demo&&!$('opts').hidden){$('go').textContent=c?'开始'+CUP[cfg.cup].t:'开始比赛'}}
-cfg.np=cfg.np||11;pick('fnd','nd');pick('fnp','np');pick('fm','m');$('fm').addEventListener('click',modeUI);pick('fd','d');pick('fp','p');pick('fa','a');pick('fs','sty');pick('fc','c');pick('fx','ctl');pick('fg','beep');const ctlUI=()=>{$('how').textContent=(k=>hd()?`按住${k}架拍，球到击球点、外圈和内圈重合时放开。`:`球到击球点、外圈和内圈重合时按${k}。`)(coarse?'击球按钮':' J / K / L ')+'青色是好球，黄色普通，红色会给对手机会，差太多才失误。'+(hd()?'按住时，方向键移动橙色圈来选落点。':'击球瞬间按着方向可以控制落点。');$('kh').textContent=hd()?'按住瞄准，放开击球：':''};$('fx').addEventListener('click',ctlUI);ctlUI();pick('fr','rp');pick('fq','q');$('fq').addEventListener('click',()=>{cfg.qm=1;save();quality()});
+function modeUI(){const c=+cfg.m===1;$('fd').hidden=$('fs').hidden=$('fdt').hidden=c;$('fdt').textContent=['速度慢，常失误，不会针对你。','会看你的站位，往空档打。','会记住你常打哪里、提早移动，还会假动作。多变线才骗得到。'][+cfg.d]||'';$('cup').hidden=!c;$('cup').innerHTML=CUP.map((q,i)=>`<li class="${i===cfg.cup?'now':i>cfg.cup?'no':''}"><span>${q.t}　${q.n}</span><span>${i<cfg.cup?'已过关':STY[q.s].n+'，'+LV[q.d].n}</span></li>`).join('');if(st.demo&&!$('opts').hidden){$('go').textContent=c?'开始'+CUP[cfg.cup].t:'开始比赛'}}
+cfg.np=cfg.np||11;pick('fnd','nd');pick('fnp','np');pick('fm','m');$('fm').addEventListener('click',modeUI);pick('fd','d');$('fd').addEventListener('click',modeUI);pick('fp','p');pick('fa','a');pick('fs','sty');pick('fc','c');pick('fx','ctl');pick('fg','beep');const ctlUI=()=>{$('how').textContent=(k=>hd()?`按住${k}架拍，球到击球点、外圈和内圈重合时放开。`:`球到击球点、外圈和内圈重合时按${k}。`)(coarse?'击球按钮':' J / K / L ')+'青色是好球，黄色普通，红色会给对手机会，差太多才失误。'+(hd()?'按住时，方向键移动橙色圈来选落点。':'击球瞬间按着方向可以控制落点。');$('kh').textContent=hd()?'按住瞄准，放开击球：':''};$('fx').addEventListener('click',ctlUI);ctlUI();pick('fr','rp');pick('fq','q');$('fq').addEventListener('click',()=>{cfg.qm=1;save();quality()});
 const play=on=>{$('msg').style.visibility='';$('menu').hidden=on;$('hud').hidden=$('keys').hidden=$('touch').hidden=!on;$('en').hidden=!on||!st.tour};
 function menu(t,p,go,o={}){$('mt').textContent=t;$('mp').textContent=p;$('go').textContent=go;$('quit').hidden=!o.quit;$('opts').hidden=$('alt').hidden=!!o.quit;$('drills').hidden=true;$('go').hidden=false;$('stats').hidden=!o.stats;$('ask').hidden=$('room').hidden=true;$('nb').hidden=!window.Peer||!!o.quit;$('how').hidden=false;$('en').hidden=true;$('menu').hidden=false;$('touch').hidden=true;if(!o.quit)modeUI();$('msg').style.visibility='hidden';$('go').focus({preventScroll:true})}
 function ask(){$('mt').textContent='辅助走位？';$('mp').textContent='第一场比赛前选一次，之后可以在“更多设置”里改。';$('opts').hidden=$('alt').hidden=$('go').hidden=$('how').hidden=$('stats').hidden=$('nb').hidden=$('room').hidden=true;$('ask').hidden=false;$('ask').querySelector('button').focus({preventScroll:true})}
 $('ask').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfg.a=+b.dataset.v;cfg.asked=1;save();pick('fa','a');start()};
-function start(srv){if(NW.on&&!srv){NW.me=1;wire({t:'re'});$('mp').textContent='等 '+NW.name+' 按“再来一局”…';if(NW.host&&NW.op)netGo();return}if(!cfg.asked&&!NW.on){ask();return}audio();cfg.hn=(cfg.hn||0)+1;save();me.hold=null;me.en=op.en=1;Object.assign(st,{tour:!NW.on&&+cfg.m===1?CUP[cfg.cup]:null,demo:false,paused:false,over:false,sm:0,so:0,srv:srv||(R()<.5?me:op),best:0,top:0,win:0,saves:0,half:0,prac:null});setEnds(false);REC.f.length=REC.ev.length=0;$('tip').hidden=!(hd()&&cfg.hn<3);$('tip').innerHTML='新操作：对手打过来时<b>按住</b>'+(coarse?'击球按钮':' J / K / L ')+'架拍，空中的外圈缩到重合时<b>放开</b>。按住时用方向键选落点（橙色圈）';$('opn').textContent=NW.on?NW.name:st.tour?st.tour.n:LV[cfg.d].n+' · '+STY[cfg.sty].n;play(true);setup();document.activeElement?.blur();ump.act([['right',.9],['left',.9]]);crowdCheer(.8);setTimeout(()=>speak('比赛开始，零比零'),150);if(st.srv===op)say('对手发球','看白圈，那是球的落点')}
+function start(srv){if(NW.on&&!srv){NW.me=1;wire({t:'re'});$('mp').textContent='等 '+NW.name+' 按“再来一局”…';if(NW.host&&NW.op)netGo();return}if(!cfg.asked&&!NW.on){ask();return}audio();HAB=[];st.rd=null;st.fk=false;cfg.hn=(cfg.hn||0)+1;save();me.hold=null;me.en=op.en=1;Object.assign(st,{tour:!NW.on&&+cfg.m===1?CUP[cfg.cup]:null,demo:false,paused:false,over:false,sm:0,so:0,srv:srv||(R()<.5?me:op),best:0,top:0,win:0,saves:0,half:0,prac:null});setEnds(false);REC.f.length=REC.ev.length=0;$('tip').hidden=!(hd()&&cfg.hn<3);$('tip').innerHTML='新操作：对手打过来时<b>按住</b>'+(coarse?'击球按钮':' J / K / L ')+'架拍，空中的外圈缩到重合时<b>放开</b>。按住时用方向键选落点（橙色圈）';$('opn').textContent=NW.on?NW.name:st.tour?st.tour.n:LV[cfg.d].n+' · '+STY[cfg.sty].n;play(true);setup();document.activeElement?.blur();ump.act([['right',.9],['left',.9]]);crowdCheer(.8);setTimeout(()=>speak('比赛开始，零比零'),150);if(st.srv===op)say('对手发球','看白圈，那是球的落点')}
 function pause(on,far){if(st.demo||st.ph==='over')return;st.paused=on;me.hold=null;if(NW.on&&!far)wire({t:'pause',on:on?1:0});A.pause(on);try{on&&speechSynthesis.cancel()}catch(e){}$('quit').textContent=st.prac?'结束练习，回到主菜单':'结束这场，回到主菜单';if(on)menu('暂停中',st.prac?DR[st.prac.i].n+'练习，成功 '+st.sm+' 次':`你 ${st.sm} : ${st.so} ${NW.on?NW.name:'对手'}`,st.prac?'继续练习':'继续比赛',{quit:1});else{audio();play(true);document.activeElement?.blur()}}
 function home(){if(NW.on){wire({t:'bye'});netOff()}else if(NW.peer)netOff();A.pause(false);if(rp){rp=null;ball.g.scale.setScalar(2.1);fill.intensity=0;nearG.visible=false;blob.visible=true;$('film').classList.remove('on')}Object.assign(st,{demo:true,paused:false,over:false,sm:0,so:0,srv:me,prac:null,tour:null,tgt:null});$('tip').hidden=true;$('fade').classList.remove('on');me.leg=op.leg=0;play(false);$('msg').classList.remove('on');$('chip').className='';setup();menu('飞羽对决','3D 羽毛球单打。跑到位，看准时机挥拍。','开始比赛')}
 function finish(){const w=st.sm>st.so,s=[st.sm,st.so];$('stats').innerHTML=[[st.best,'最长回合（拍）'],[Math.round(st.top)||'–','最快杀球 km/h'],[st.win,'主动得分'],[st.saves||0,'鱼跃救球']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
