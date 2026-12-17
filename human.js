@@ -46,7 +46,7 @@ function ik(a,b,l1,l2,pole,mn=0){const d=V().subVectors(b,a);let L=d.length();co
 /* ---------- 动作关键姿势 ----------
  骨盆 x y z | 骨盆 转 前倾 侧倾 | 胸 转 前倾 侧倾 | 握拍手 xyz | 拍杆方向 xyz | 左手 xyz | 右肘指向 xyz | 右脚 x z 转 | 左脚 x z 转 */
 const PZ={
- def:[0,-.3,.05, .04,.26,0, .08,.52,0, .12,.98,-.56, -.3,.82,-.48, -.5,.92,-.34, .85,-.35,.0, .5,-.04,-.6, -.5,.04,.6],
+ def:[0,-.35,.07, .04,.34,0, .08,.72,0, .14,.92,-.6, -.3,.8,-.5, -.56,.94,-.28, .85,-.35,.0, .54,-.05,-.62, -.54,.05,.62],
  bfwd:[-.03,-.24,-.03, .7,.22,0, 1.15,.42,-.02, -.3,1.04,-.42, -.72,.35,-.2, -.46,1.08,.4, .7,-.3,-.6, .14,-.06,.6, -.14,.06,.8],
  blprep:[-.06,-.38,-.1, .5,.28,-.03, .95,.5,-.05, -.22,.98,-.4, -.55,.5,.6, -.66,1.0,.42, .8,0,-.6, -.02,-.7,.35, -.2,.5,1.0],
  blload:[-.06,-.4,-.12, .46,.3,-.03, .85,.56,-.05, -.16,.8,-.46, -.55,-.7,.35, -.7,1.04,.46, .8,.0,-.5, -.02,-.72,.35, -.2,.5,1.0],
@@ -79,16 +79,16 @@ const PZ={
  carry:[0,-.02,0, 0,.03,0, .02,.07,0, .42,.92,-.06, .48,-.5,-.72, -.25,1.08,-.4, .5,-.25,.8, .13,-.03,-.15, -.13,.05,.2],
  catch:[0,-.05,-.02, 0,.06,0, -.06,.12,0, .42,.95,-.06, .48,-.46,-.74, -.2,1.34,-.46, .5,-.25,.8, .15,.06,-.2, -.14,-.1,.1],
  walk:[0,-.012,0, 0,.02,0, 0,.05,0, .4,.9,-.05, .5,-.5,-.7, -.3,.87,-.03, .5,-.25,.8, .07,0,-.08, -.07,0,.08],
- ready:[0,-.17,.04, -.05,.2,0, -.06,.42,0, .4,1.12,-.44, -.05,.86,-.5, -.46,1.02,-.4, .7,-.65,.25, .37,-.06,-.45, -.37,.06,.45],
+ ready:[0,-.24,.06, -.05,.28,0, -.06,.6,0, .42,1.05,-.5, -.08,.84,-.52, -.5,1.0,-.4, .7,-.65,.25, .42,-.07,-.5, -.42,.07,.5],
  // 启动步落地：双脚大幅分开，上身挺直，两臂张开
- split:[0,-.27,.04, 0,.18,0, 0,.42,0, .46,1.02,-.4, -.1,.6,-.7, -.62,1.06,-.28, .75,-.55,.3, .52,.02,-.7, -.52,.02,.7],
+ split:[0,-.33,.05, 0,.24,0, 0,.56,0, .48,.98,-.44, -.1,.64,-.7, -.66,1.04,-.24, .75,-.55,.3, .56,.02,-.72, -.56,.02,.72],
  // 后退途中：侧身，拍竖在身侧，左手弯在胸前
  back:[.04,-.17,.03, -1.2,.08,.03, -1.45,.1,.05, .46,1.3,.2, .05,.97,.05, -.02,1.42,-.5, .55,-.75,.5, .26,.32,-1.55, -.16,-.3,-.95],
  bback:[-.03,-.18,.03, 1.45,.1,0, 1.9,.2,0, -.3,1.14,.12, -.4,.85,.3, -.4,.98,.34, .2,-.5,-.85, -.24,.3,1.9, .14,-.2,1.3],
  // 上网途中：左臂向侧后平伸，拍头在前
- fwd:[0,-.17,-.02, -.15,.22,0, -.25,.42,.02, .42,1.12,-.5, .05,.5,-.86, -.7,1.16,.1, .7,-.6,.3, .16,0,-.1, -.15,0,.1],
+ fwd:[0,-.21,-.02, -.15,.28,0, -.25,.54,.02, .42,1.12,-.5, .05,.5,-.86, -.7,1.16,.1, .7,-.6,.3, .16,0,-.1, -.15,0,.1],
  // 击球后挺身小跑回中
- jog:[0,-.05,0, 0,.1,0, 0,.2,0, .36,1.04,-.28, -.1,.65,-.75, -.36,1.0,-.22, .55,-.5,.6, .12,0,-.1, -.12,0,.1],
+ jog:[0,-.11,0, 0,.14,0, 0,.3,0, .38,1.04,-.32, -.08,.7,-.72, -.38,1.0,-.24, .55,-.5,.6, .12,0,-.1, -.12,0,.1],
  relax:[0,-.015,0, 0,.02,0, 0,.05,0, .37,.94,-.12, .34,-.38,-.86, -.3,.88,-.06, .5,-.3,.8, .13,.03,-.2, -.13,-.03,.2],
  // 架拍：侧身，左手指球，拍举在头侧
  prep:[.07,-.15,.17, -1.2,.0,.08, -1.5,-.1,.2, .42,1.6,.32, -.1,.95,-.3, -.18,1.96,-.46, .75,-.1,.65, .3,.48,-1.5, -.2,-.4,-.7],
@@ -97,11 +97,11 @@ const PZ={
  // 肘带前臂
  lag:[0,.0,-.04, .06,.08,-.05, -.22,-.06,-.16, .33,1.93,.06, .3,-.35,.88, -.42,1.14,-.16, .8,.4,-.5, .34,.34,-.9, -.24,-.3,0],
  hit:[0,.02,-.1, .34,.14,-.1, .46,.2,-.34, 0,0,0, 0,0,0, -.22,1.02,-.1, .85,-.05,.1, .3,.1,-.6, -.22,-.12,.1],
- sm1:[0,-.05,-.16, .5,.32,0, .8,.62,-.1, .14,1.44,-.84, -.14,-.72,-.68, -.3,1.04,.04, .8,-.45,.1, .18,-.28,-.2, -.18,.1,.4],
- sm2:[0,-.3,-.18, .55,.46,0, .95,.88,.02, -.26,.78,-.56, -.55,-.6,-.35, -.3,.98,-.3, .7,-.6,.25, .2,-.5,-.1, -.24,.42,.5],
- cl1:[0,0,-.12, .42,.16,0, .62,.24,-.12, .16,1.76,-.74, -.1,.1,-.99, -.3,1.04,0, .8,-.4,.1, .18,-.22,-.2, -.18,.06,.3],
- cl2:[0,-.22,-.14, .5,.3,0, .8,.52,.02, -.2,.92,-.58, -.6,-.6,-.3, -.36,1.02,-.2, .7,-.6,.2, .2,-.44,-.1, -.22,.38,.5],
- dr1:[0,0,-.08, .22,.14,0, .34,.22,-.08, .2,1.78,-.6, -.02,.1,-.98, -.32,1.08,-.16, .8,-.45,.1, .18,-.12,-.3, -.18,.0,.25],
+ sm1:[0,-.05,-.16, .5,.32,0, .8,.62,-.1, .14,1.44,-.84, -.14,-.72,-.68, -.2,1.02,-.26, .8,-.45,.1, .18,-.28,-.2, -.18,.1,.4],
+ sm2:[0,-.3,-.18, .55,.46,0, .95,.88,.02, -.26,.78,-.56, -.55,-.6,-.35, -.34,.94,-.3, .7,-.6,.25, .2,-.5,-.1, -.24,.42,.5],
+ cl1:[0,0,-.12, .42,.16,0, .62,.24,-.12, .16,1.76,-.74, -.1,.1,-.99, -.2,1.06,-.28, .8,-.4,.1, .18,-.22,-.2, -.18,.06,.3],
+ cl2:[0,-.22,-.14, .5,.3,0, .8,.52,.02, -.2,.92,-.58, -.6,-.6,-.3, -.38,.98,-.26, .7,-.6,.2, .2,-.44,-.1, -.22,.38,.5],
+ dr1:[0,0,-.08, .22,.14,0, .34,.22,-.08, .2,1.78,-.6, -.02,.1,-.98, -.24,1.08,-.3, .8,-.45,.1, .18,-.12,-.3, -.18,.0,.25],
  dr2:[0,-.12,-.1, .28,.24,0, .4,.4,0, .14,1.3,-.62, -.08,.25,-.95, -.38,1.04,-.2, .7,-.5,.1, .22,-.34,-.15, -.22,.28,.4],
  // 低手：弓步
  lprep:[.08,-.34,-.1, -.3,.26,.03, -.42,.46,.05, .5,1.05,-.42, .5,.62,.5, -.66,1.16,.5, .7,-.5,.45, .2,-.66,-.12, -.18,.56,.85],
@@ -157,13 +157,13 @@ function keys(ks,t){const n=ks.length;if(t<=ks[0][0])return ks[0][1];if(t>=ks[n-
 
 /* 皮肤：眉毛、嘴唇、毛孔、胡茬直接在着色器里画，近看也清楚 */
 function skinMat(j,idx){const m=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.56,sheen:.12,sheenRoughness:.5,sheenColor:new T.Color('#ff8a66'),side:2});if(!j.mouth)return m;
- m.onBeforeCompile=s=>{s.uniforms.uE={value:j.eyeR};s.uniforms.uM={value:j.mouth};s.uniforms.uB={value:[.2,.5,.22][idx]||.1};s.uniforms.uFp=m.userData.fp={value:m.userData.fp0||0};s.uniforms.uNk={value:j.neck.y+.015};
+ m.onBeforeCompile=s=>{s.uniforms.uE={value:j.eyeR};s.uniforms.uM={value:j.mouth};s.uniforms.uB={value:[.2,.5,.22][idx]||.1};s.uniforms.uFp=m.userData.fp={value:m.userData.fp0||0};s.uniforms.uEb={value:Math.abs(j.fa1R.x)};s.uniforms.uNk={value:j.neck.y+.015};
   s.vertexShader='varying vec3 vP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;');
-  s.fragmentShader=`varying vec3 vP;uniform vec3 uE,uM;uniform float uB,uFp,uNk;float kLip=0.,kPor=0.;
+  s.fragmentShader=`varying vec3 vP;uniform vec3 uE,uM;uniform float uB,uFp,uNk,uEb;float kLip=0.,kPor=0.;
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-if(uFp>.5&&(vP.y>uNk||abs(vP.x)<.17&&length(vViewPosition)<.42||length(vViewPosition)<.26))discard;
+if(uFp>.5&&(vP.y>uNk||fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))>=smoothstep(uEb-.09,uEb+.03,abs(vP.x))*smoothstep(.2,.36,length(vViewPosition))))discard;
 {vec3 c=diffuseColor.rgb;float fw=fwidth(vP.y)*1.2,det=clamp(1.-fw/.0016,0.,1.);
  if(vP.y>uM.y-.07&&vP.y<uE.y+.12&&abs(vP.x)<.1){float ax=abs(vP.x),front=smoothstep(uE.z+.045,uE.z+.015,vP.z);
   kPor=(n3(vP*1500.)-.5)*det;c*=1.+.10*kPor+.10*(n3(vP*260.)-.5)+.06*(n3(vP*90.)-.5);
@@ -195,13 +195,13 @@ function make(idx,par,rcol,print){
   gk.morphTargetsRelative=true}
  const fm=put(gk,skinMat(j,idx));
  const eyM=put(geo(D.p.eyes),S({roughness:.12}),false);
- const CL={uFq:{value:0},uSw:{value:V()},uCt:{value:0}},clo=(ge,m2,lo,hi,hem)=>{if(hem!=null){const p=ge.attributes.position.array,b=new Float32Array(p.length/3);for(let i=0;i<b.length;i++)b[i]=clamp((p[i*3+1]-hem+.05)/.06,0,1);ge.setAttribute('tk',new T.BufferAttribute(b,1))}const p=ge.attributes.position.array,w=new Float32Array(p.length/3);for(let i=0;i<w.length;i++){const u=clamp((hi-p[i*3+1])/(hi-lo),0,1);w[i]=u*u}ge.setAttribute('cw',new T.BufferAttribute(w,1));m2.onBeforeCompile=q=>{Object.assign(q.uniforms,CL);q.vertexShader='varying vec3 vPs;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPs=position;');q.fragmentShader='varying vec3 vPs;uniform float uFq;\n'+q.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(uFq>.5&&abs(vPs.x)<.2&&length(vViewPosition)<.5)discard;');q.vertexShader='attribute float cw;uniform vec3 uSw;uniform float uCt;\n'+q.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\ntransformed+=uSw*cw+objectNormal*cw*length(uSw)*(.22*sin(position.x*38.+uCt*17.)+.18*sin(position.y*31.-uCt*13.+position.z*27.));');if(hem!=null)q.vertexShader='attribute float tk;\n'+q.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q_=projectionMatrix*vec4(mvPosition.xy,mvPosition.z-.075*tk,1.);gl_Position.z=q_.z/q_.w*gl_Position.w;}')};return m2},gsh=shirtGeo(D.p.shirt,D.j);
+ const CL={uFq:{value:0},uSw:{value:V()},uCt:{value:0}},clo=(ge,m2,lo,hi,hem)=>{if(hem!=null){const p=ge.attributes.position.array,b=new Float32Array(p.length/3);for(let i=0;i<b.length;i++)b[i]=clamp((p[i*3+1]-hem+.05)/.06,0,1);ge.setAttribute('tk',new T.BufferAttribute(b,1))}const p=ge.attributes.position.array,w=new Float32Array(p.length/3);for(let i=0;i<w.length;i++){const u=clamp((hi-p[i*3+1])/(hi-lo),0,1);w[i]=u*u}ge.setAttribute('cw',new T.BufferAttribute(w,1));m2.onBeforeCompile=q=>{Object.assign(q.uniforms,CL);q.vertexShader='varying vec3 vPs;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvPs=position;');q.fragmentShader='varying vec3 vPs;uniform float uFq;\n'+q.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(uFq>.5)discard;');q.vertexShader='attribute float cw;uniform vec3 uSw;uniform float uCt;\n'+q.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\ntransformed+=uSw*cw+objectNormal*cw*length(uSw)*(.22*sin(position.x*38.+uCt*17.)+.18*sin(position.y*31.-uCt*13.+position.z*27.));');if(hem!=null)q.vertexShader='attribute float tk;\n'+q.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q_=projectionMatrix*vec4(mvPosition.xy,mvPosition.z-.075*tk,1.);gl_Position.z=q_.z/q_.w*gl_Position.w;}')};return m2},gsh=shirtGeo(D.p.shirt,D.j);
  put(gsh,clo(gsh,S({map:cloth(print,1024,512),roughness:.85,side:2}),j.pelvis.y-.1,j.pelvis.y+.3));const gs=geo(D.p.shorts);put(gs,clo(gs,S({roughness:.82,side:2}),j.sh1R.y+.05,j.pelvis.y-.04,j.pelvis.y-.087));put(geo(D.p.shoes),S({roughness:.55}));
  const hm=S({roughness:.86,alphaMap:fuzz(),side:2});hm.onBeforeCompile=s=>{s.vertexShader='attribute float lay;varying float vLay;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLay=lay;');s.fragmentShader='varying float vLay;\n'+s.fragmentShader.replace('#include <alphamap_fragment>','if(texture2D(alphaMap,vAlphaMapUv).g<vLay*.82-.02)discard;')};const haM=put(hairGeo(D.p.hair),hm,false);
  const rk=racket(rcol);g.add(rk);
  let bandG=null;if(D.p.skin.h){const bm=new T.MeshStandardMaterial({color:'#14171a',roughness:.95}),b=B.fa2R,d=V().subVectors(j.handR,j.fa2R),o2=new T.Group();o2.position.copy(d).multiplyScalar(.62);o2.quaternion.setFromUnitVectors(UP,d.clone().normalize());b.add(o2);bandG=o2;const pr=[[.0335,-.034],[.0365,-.031],[.0368,0],[.0352,.031],[.032,.034]].map(([x,y])=>new T.Vector2(x,y)),w=new T.Mesh(new T.LatheGeometry(pr,28),bm);w.scale.set(1,1,.86);w.castShadow=true;o2.add(w);const s2=new T.Mesh(new T.CylinderGeometry(.0371,.0371,.006,28,1,true),new T.MeshStandardMaterial({color:rcol,roughness:.8}));s2.scale.set(1,1,.86);o2.add(s2)}
  const SN=9,sg=new T.BufferGeometry(),sp_=new Float32Array(SN*6),sc_=new Float32Array(SN*8),sx=[];for(let i=0;i<SN-1;i++)sx.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);sg.setAttribute('position',new T.BufferAttribute(sp_,3));sg.setAttribute('color',new T.BufferAttribute(sc_,4));sg.setIndex(sx);const sm=new T.Mesh(sg,new T.MeshBasicMaterial({vertexColors:true,transparent:true,side:2,depthWrite:false}));sm.frustumCulled=false;g.add(sm);const trl=[];
- const vl=new Float32Array(N),spring=(dt,tg,wB,wH,wE)=>{for(let i=0;i<N;i++){const w=i<9?wB:i<15?wH:i<21?wE:20,n=Math.max(1,Math.ceil(dt*w/.4)),d=dt/n;for(let k=0;k<n;k++){vl[i]+=((tg[i]-cur[i])*w*w-2*w*vl[i])*d;cur[i]+=vl[i]*d}}};
+ const vl=new Float32Array(N),spring=(dt,tg,wB,wH,wE)=>{for(let i=0;i<N;i++){const w=i<6?wB*1.12:i<9?wB*.86:i<15?wH:i<21?wE:20,n=Math.max(1,Math.ceil(dt*w/.4)),d=dt/n;for(let k=0;k<n;k++){vl[i]+=((tg[i]-cur[i])*w*w-2*w*vl[i])*d;cur[i]+=vl[i]*d}}};
  let gT=0;const swoosh=(dt)=>{const q=rk.quaternion,a=V(0,.36,0).applyQuaternion(q).add(rk.position),b=V(0,.585,0).applyQuaternion(q).add(rk.position),v=trl.length?b.distanceTo(trl[0].b)/Math.max(dt,.001):0;trl.unshift({a,b,v});if(trl.length>5)trl.pop();rk.userData.str.opacity+=(.8*(1-clamp((v-6)/14,0,.75))-rk.userData.str.opacity)*.6;sm.visible=trl.length>4&&trl.some(t=>t.v>9);if(gT>0&&(gT-=dt)<=0){sm.material.color.set('#fff');sm.material.blending=1}if(!sm.visible)return;for(let i=0;i<SN;i++){const u=i/(SN-1)*3.99,k=u|0,f=u-k,p=trl[k],n=trl[k+1],al=(gT>0?.75:.2)*(1-i/(SN-1))*clamp((p.v-7)/16,0,1);for(const[o2,w]of[[0,'a'],[1,'b']]){const e=p[w].clone().lerp(n[w],f);sp_.set([e.x,e.y,e.z],(i*2+o2)*3);sc_.set([1,1,1,al*(o2?1:.35)],(i*2+o2)*4)}}sg.attributes.position.needsUpdate=sg.attributes.color.needsUpdate=true};
  const R=n=>j[n],sub=(a,b)=>V().subVectors(a,b),len=(a,b)=>a.distanceTo(b);
  const A={};for(const s of'RL'){const a=R('ua1'+s),e=R('fa1'+s),w=R('hand'+s),d=sub(w,a).normalize(),p=sub(e,a);p.addScaledVector(d,-p.dot(d)).normalize();
@@ -305,6 +305,7 @@ function make(idx,par,rcol,print){
   if(t==='B')return[[0,sn],[.06,PZ.Bf1],[.15,PZ.Bf1],[.32,PZ.Bf2]];if(t==='b')return[[0,sn],[.06,PZ.bf1],[.24,PZ.bf1]];if(t==='m')return[[0,sn],[.055,PZ.mf1],[.24,PZ.mf1]];if(t==='k')return[[0,sn],[.045,PZ.kf1],[.2,PZ.kf1]];
   if(k==='drop'&&t!=='s'&&t!=='sb'){const a=sn.slice();a[HX+1]+=.05;a[HX+2]-=.05;a[RX+1]+=.2;return[[0,sn],[.1,a],[.3,a]]}
   if(t==='s'||t==='sb'){const f=t==='s'?PZ.sf:PZ.sbf;return[[0,sn],[.07,f],[.26,f]]}if(t==='bl')return[[0,sn],[.07,PZ.blf],[.28,PZ.blf]];return[[0,sn],[.06,PZ.lf1],[.16,PZ.lf2],[.3,PZ.lf2]]}
+ const back=(K,s)=>{if(s.tb||s.ty==='J'||s.ty==='sv')return K;const e=K[K.length-1],w=s.kind==='drop'&&s.ty!=='o'?.12:.34;return[...K.slice(0,-1),[e[0],e[1].map((v,i)=>i<21?mix(v,PZ.ready[i],i<9?w*.6:w):v)]]};
  const SR=V(.1,-.5,-.86),serveK=(C,kind)=>{const c=contact(PZ.sv3,C,SR.clone());return[[-.66,PZ.sv0],[-.4,PZ.sv1],[-.15,PZ.sv2],[0,c],...(kind==='drop'?[[.12,PZ.svl],[.4,PZ.svl]]:[[.08,PZ.sv4],[.22,PZ.sv5],[.5,PZ.sv5]])]};
  let lnK=null,lnT=0,keys0=null;const off=new Float32Array(N),vof=new Float32Array(N),line=(K,t)=>{lnK=K;lnT=t;return keys0=keys(K,t)};
  /* 用球拍铲球。C：球在面向坐标里的位置。拍头先贴地滑到球下，再放平托起，往上一挑给左手 */
@@ -323,8 +324,10 @@ function make(idx,par,rcol,print){
  /* 每帧更新。st: {x,z,y,vx,vz（都已换到面向坐标）, mode, C(局部触球点), ttc, commit, kind} */
  /* 万一算出坏数值，立刻重置成站立姿势，角色不会整个消失 */
  const heal=()=>{let bad=!isFinite(o.wy||0)||!isFinite(o.wv||0)||!isFinite(o.gq||0);for(let i=0;i<N;i++)if(!isFinite(cur[i]+vl[i]+off[i]+vof[i]))bad=1;for(const s of'RL')if(!isFinite(foot[s].x+foot[s].z+foot[s].y+(foot[s].pit||0)+foot[s].yaw))bad=1;for(const b of bones)if(!isFinite(b.quaternion.x+b.position.x+b.position.y))bad=1;if(!isFinite(rk.quaternion.x+rk.position.x))bad=1;if(!bad)return;for(let i=0;i<N;i++){cur[i]=PZ.ready[i];vl[i]=off[i]=vof[i]=0}o.init=false;o.fol=-1;o.sid=0;o.dv=null;o.qH=null;o.wy=o.wv=o.gq=0;o.hop=o.cush=0;o.snapNow=null;o.hz=null;o.na=o.nw=0;trl.length=0;av.h.set(0,0,0);av.r.set(0,0,0);av.l.set(0,0,0);swv.set(0,0,0);CL.uSw.value.set(0,0,0);for(const s of'RL'){Object.assign(foot[s],{x:0,y:0,z:0,yaw:0,pit:0,u:1});const a=A[s];a.n=null;a.rz=null;a.tw=0;a.rp.set(0,0,-1);a.qh.set(0,0,0,1)}o.healed=(o.healed||0)+1};
+ const coil=(g,tc,k=1)=>{const u=clamp(1-tc/.62,0,1),q=(u<.62?Math.sin(u/.62*Math.PI/2):Math.cos((u-.62)/.38*Math.PI/2*.8))*k,w=u*u*(3-2*u)*k;g[1]-=.15*q;g[2]+=.07*q;g[3]-=.12*w;g[6]-=.2*w;g[4]+=.07*q;g[7]-=.06*w;g[HX+1]+=.06*w-.09*q;g[HX+2]+=.08*w;g[16]-=.06*q};
  o.update=(dt,st)=>{dt=Math.max(dt,1e-5);heal();o.pz=st.z;if(o.fol<0)o.tb=!!st.tb;{const on=o.tb&&(o.fol>=0?o.shot&&o.shot.tb:st.ttc!=null&&st.kind==='drop'),q=on?tbA(o.fol>=0?o.fol:-st.ttc):[o.na||0,0];o.na=q[0];o.nw=(o.nw||0)+clamp(q[1]-(o.nw||0),-dt*9,dt*12)}
   const ts=st.ts||1;if(o.dv){o.t+=dt;dive(dt*ts,st);return}o.t+=dt;if(o.fol<0&&!(o.ty&&st.commit)){o.zone=st.zone;o.bh=st.zone==='bhr'}const sp=Math.hypot(st.vx,st.vz),m=clamp(sp/4,0,1);let tg,rate=15;
+  {const ka=1-Math.exp(-dt*13),cx=clamp((st.vx-(o.pvx==null?st.vx:o.pvx))/Math.max(dt,.004),-22,22),cz=clamp((st.vz-(o.pvz==null?st.vz:o.pvz))/Math.max(dt,.004),-22,22);o.pvx=st.vx;o.pvz=st.vz;o.lx=(o.lx||0)+(cx*.02+st.vx*.038-(o.lx||0))*ka;o.lz=(o.lz||0)+(cz*.02+st.vz*.038-(o.lz||0))*ka;const l=Math.hypot(o.lx,o.lz);if(l>.34){o.lx*=.34/l;o.lz*=.34/l}}
   const wk=!!st.wk&&sp>.3;{o.wy=o.wy||0;let d=(st.wk?(sp>.3?Math.atan2(-st.vx,-st.vz):o.wy):st.face||0)-o.wy;d=Math.atan2(Math.sin(d),Math.cos(d));if(st.mode==='play'&&!st.wk&&st.ttc!=null)o.wy*=Math.exp(-dt*16);else{o.wv=(o.wv||0)+(clamp(d*9,-6.5,6.5)-(o.wv||0))*(1-Math.exp(-dt*14));o.wy+=o.wv*dt}if(o.wy>Math.PI)o.wy-=2*Math.PI;if(o.wy<-Math.PI)o.wy+=2*Math.PI}
   const cw=Math.cos(o.wy),sw_=Math.sin(o.wy),rot=(x,z)=>[x*cw+z*sw_,-x*sw_+z*cw];if(wk){const[a,b]=rot(0,-6);o.look.set(a,1.45,b)}
   if(o.fol>=0){o.fol+=o.shot.ty==='J'?dt*ts:dt;tg=line(o.K,o.fol);if(o.fol>o.K[o.K.length-1][0])o.fol=-1}
@@ -333,20 +336,23 @@ function make(idx,par,rcol,print){
   else if(st.mode==='serve'){tg=PZ.sv0;if(st.ttc!=null){const K=serveK(st.C,st.kind);refine(K[3][1],st.C);tg=line(K,-st.ttc)}}
   else if(st.jp!=null){const u=st.jp;tg=u<.09?PZ.j0:keys([[.09,PZ.j0],[.17,PZ.j1],[.27,PZ.j2],[.6,PZ.j2]],u);rate=30;o.ty='J'}
   else if(st.C&&st.ttc!=null){if(!st.commit)o.ty=null;const ty=o.ty||(st.jump&&(st.commit||st.jp!=null)?'J':type(st.C,st.kind));if(st.commit)o.ty=ty;const ks=swing(st.C,st.kind,ty),lead=ks[0][0];
-   if(st.commit){const c=ks[ks.length-1][1];refine(c,st.C);tg=line([...ks,...follow(c,{kind:st.kind,ty,tb:o.tb&&(ty==='l'||ty==='bl')&&st.kind==='drop',C:st.C}).slice(1)],ty==='J'?Math.max(-st.ttc*ts,st.y>.05?-.19:-9):-st.ttc)}
-   else if(st.hd&&st.ttc<1.3){tg=line(ks,-Math.max(st.ttc,.12));rate=19}
-   else if(st.ttc<(ty==='B'?.62:ty==='o'?.6:.45)){let lowr=0;const u=clamp(1-st.ttc/(ty==='o'?.6:ty==='B'?.62:.45),0,1),A_=ks[0][1],B_=ks[1][1],w=u*u*(ty==='o'?.34:.2);tg=A_.map((v,i)=>mix(v,B_[i],w));if((ty==='l'||ty==='b'||ty==='bl')&&st.C.y<1.1){const k=clamp((.2-st.ttc)/.14,0,1)*.9;if(k>0){const c=ks[ks.length-1][1];tg=tg.map((v,i)=>mix(v,c[i],k));lowr=1}}if(ty==='o'){const s=V(-.16,1.46,-.18),d=sub(V(o.look.x,o.look.y/hs,o.look.z),s).normalize().multiplyScalar(.54);tg[15]=mix(tg[15],s.x+d.x,.75);tg[16]=mix(tg[16],s.y+d.y,.75);tg[17]=mix(tg[17],s.z+d.z,.75);tg[1]+=-.03*Math.sin(u*Math.PI)}if(st.ttc<.07&&o.hz)tg=o.hz.slice();else o.hz=tg.slice();rate=lowr?24:17}
+   if(st.commit){const c=ks[ks.length-1][1];refine(c,st.C);tg=line([...ks,...back(follow(c,{kind:st.kind,ty,tb:o.tb&&(ty==='l'||ty==='bl')&&st.kind==='drop',C:st.C}),{kind:st.kind,ty,tb:o.tb&&(ty==='l'||ty==='bl')&&st.kind==='drop'}).slice(1)],ty==='J'?Math.max(-st.ttc*ts,st.y>.05?-.19:-9):-st.ttc)}
+   else if(st.hd&&st.ttc<1.3){tg=line(ks,-Math.max(st.ttc,.12));rate=19;if(ty==='o'||ty==='B')coil(tg=tg.slice(),st.ttc,ty==='B'?.5:1)}
+   else if(st.ttc<(ty==='B'?.62:ty==='o'?.6:.45)){let lowr=0;const u=clamp(1-st.ttc/(ty==='o'?.6:ty==='B'?.62:.45),0,1),A_=ks[0][1],B_=ks[1][1],w=u*u*(ty==='o'?.34:.2);tg=A_.map((v,i)=>mix(v,B_[i],w));if((ty==='l'||ty==='b'||ty==='bl')&&st.C.y<1.1){const k=clamp((.2-st.ttc)/.14,0,1)*.9;if(k>0){const c=ks[ks.length-1][1];tg=tg.map((v,i)=>mix(v,c[i],k));lowr=1}}if(ty==='o'){const s=V(-.16,1.46,-.18),d=sub(V(o.look.x,o.look.y/hs,o.look.z),s).normalize().multiplyScalar(.54);tg[15]=mix(tg[15],s.x+d.x,.75);tg[16]=mix(tg[16],s.y+d.y,.75);tg[17]=mix(tg[17],s.z+d.z,.75);coil(tg,st.ttc)}if(st.ttc<.07&&o.hz)tg=o.hz.slice();else o.hz=tg.slice();rate=lowr?24:17}
    else tg=st.zone==='bhr'?PZ.bback:st.zone==='fore'?PZ.back:st.zone==='head'?HB:st.zone==='front'?(ty==='b'||ty==='bl'?PZ.bfwd:PZ.fwd):st.zone==='side'?(st.C.x<0?PZ.bfwd:PZ.def):st.def?PZ.def:PZ.ready}
   else tg=st.mode==='win'?(o.rnd>.5?PZ.win:PZ.win2):st.mode==='lose'?PZ.lose:st.mode==='relax'?(sp>.5?PZ.relax:st.tired>.3?PZ.gasp:o.rnd>.66?PZ.str:o.rnd>.36?PZ.wipe:PZ.relax):st.chg&&st.vz<-.8?PZ.chg:(st.dist||0)>1.9&&sp>1.2?PZ.jog:PZ.ready;if(st.mode!==o.lm){o.lm=st.mode;o.rnd=Math.random()}if(st.mode==='win'||st.mode==='lose'||st.mode==='relax')rate=8;
   if(st.wk&&o.fol<0&&st.mode!=='win'&&st.mode!=='lose'){tg=PZ.walk;rate=9;if(st.mode==='carry'){tg=tg.slice();tg[15]=-.27;tg[16]=1.04;tg[17]=-.36}}
   if(st.mode==='play'&&!st.wk&&o.fol<0&&!st.commit&&(o.hop>0||o.since<HOP+.07)){const g=tg;tg=PZ.split;if(st.hd&&st.ttc!=null&&st.ttc<.45){tg=tg.slice();for(let i=3;i<21;i++)tg[i]=g[i]}}
   tg=tg.slice();if(o.zone==='front'&&o.hop<=0&&(o.fol>=0?o.shot.ty!=='o'&&o.shot.ty!=='J'&&o.shot.ty!=='sv':st.C&&st.ttc<.36&&o.ty!=='o'&&st.C.y<1.85*hs)){const bh=o.fol>=0?o.shot.ty==='b'||o.shot.ty==='bl':st.C.x<-.12;tg[21]=bh?-.02:.2;tg[22]=-.7;tg[23]=bh?.3:-.12;tg[24]=bh?-.24:-.16;tg[25]=.52;tg[26]=.85;tg[1]=Math.min(tg[1],-.34);tg[2]=-.1}const idle=!st.wk&&o.fol<0&&!(st.C&&(st.commit||st.ttc<.46))&&st.mode!=='serve'&&st.mode!=='pick',trav=st.zone&&st.zone!=='mid'&&st.C;
   if(idle){ // 跑动时的转身、倾斜和重心起伏
-   const ph=Math.atan2(-st.vx,-st.vz),bk=Math.abs(ph)>1.75,rec=o.back>0,yw=trav?0:m*(bk?0:clamp(ph,-1.2,1.2)*.5);tg[3]+=yw;tg[6]+=yw*.75;tg[5]+=st.vx*.028;tg[8]+=st.vx*.042;tg[7]+=-st.vz*.035;
+   const ph=Math.atan2(-st.vx,-st.vz),bk=Math.abs(ph)>1.75,rec=o.back>0,yw=trav?0:m*(bk?0:clamp(ph,-1.2,1.2)*.5);tg[3]+=yw;tg[6]+=yw*.75;
+   if(st.mode==='play'&&!trav)tg[1]+=.1*clamp(sp/1.3,0,1);
    if(st.mode==='play'){tg[1]+=(Math.abs(Math.sin(o.t*8))-.5)*.035*(1-m);tg[HX+1]+=Math.sin(o.t*5.5)*.008}
    if(st.mode==='win'){const b=Math.sin(o.t*13);tg[16]+=b*.07;tg[1]+=Math.abs(b)*.03}
    if(st.mode==='relax'||st.mode==='lose'){const q=foot.L.lz-foot.R.lz||0;tg[17]+=q*.35*m*1.6;tg[HX+2]-=q*.3*m;tg[1]+=Math.sin(o.t*2)*.004}
-   else if(m>.3&&!trav){const q=foot.L.lz-foot.R.lz||0;tg[17]+=clamp(q*.4,-.3,.3);tg[HX+2]-=clamp(q*.25,-.2,.2)}}
+   else if(m>.25){const q=clamp(((foot.L.lx-foot.R.lx||0)*st.vx+(foot.L.lz-foot.R.lz||0)*st.vz)/Math.max(sp,.5)*1.5,-1,1)*m;o.gq=mix(o.gq||0,q,1-Math.exp(-dt*16));const g_=o.gq*(trav?.45:1);tg[17]+=g_*.26;tg[16]+=Math.abs(g_)*.05;tg[HX+2]-=Math.max(0,g_)*.14-Math.max(0,-g_)*.05;tg[HX+1]+=Math.abs(g_)*.035;tg[3]-=g_*.16;tg[6]+=g_*.15}}
+  if(st.mode==='play'&&!st.wk&&(idle||o.fol>.12)&&!(st.y>.015)){ // 身体跟着加速度倾斜
+   const w=o.fol>=0?clamp((o.fol-.12)/.14,0,1):1,X=o.lx*w*(trav?.6:1),Z=o.lz*w*(trav?.6:1),sn=Math.sin(tg[3]),cs=Math.cos(tg[3]),f=-X*sn-Z*cs,q=X*cs-Z*sn;tg[4]+=f*.5;tg[7]+=f*.85;tg[5]+=q*.5;tg[8]+=q*.8;tg[0]+=X*.3;tg[2]+=Z*.3;for(const i of[HX,15]){const k=clamp(.3+(tg[i+1]-.95)*1.05,.3,.95);tg[i]+=X*k;tg[i+2]+=Z*k}}
   if(wk){const L_=o.sl||.6,f=s=>(foot[s].x-st.x)*st.vx/sp+(foot[s].z-st.z)*st.vz/sp,q=clamp((f('L')-f('R'))/L_,-1,1)*clamp(sp/1.3,.3,1.15);o.gq=mix(o.gq||0,q,1-Math.exp(-dt*18));const g_=o.gq;tg[HX+2]-=g_*.19;tg[HX+1]+=Math.abs(g_)*.03;if(st.mode!=='carry'){tg[17]+=g_*.25;tg[16]+=Math.abs(g_)*.04}tg[3]-=g_*.12;tg[6]+=g_*.13;tg[5]+=0;rate=14}
   // 分腿垫步
   o.since=(o.since||0)+dt;let spl=0;if(o.hop>0){o.hop-=dt;const u=1-o.hop/HOP;spl=u;if(u<.3)tg[1]+=.06;else if(u<.7)tg[1]+=.12}
@@ -412,6 +418,6 @@ function make(idx,par,rcol,print){
   const ci=cur.slice();ci[1]+=hopY+o.bob;if(air&&o.fol<0&&o.ty!=='J')ci[7]-=.16;
   if(Math.abs(o.wy)>.001){for(const i of[0,9,12,15,18]){const[a,b]=rot(ci[i],ci[i+2]);ci[i]=a;ci[i+2]=b}ci[3]+=o.wy;ci[6]+=o.wy}{const[a,b]=rot(-.6,.35);o.poleL=V(a,-.75,b)}
   avoid(ci,dt,st);if(!o.dv){const l=Math.hypot(ci[12],ci[13],ci[14])||1,tp=ci[10]*hs+st.y+ci[13]/l*.603;if(tp<.004)ci[10]+=(.004-tp)/hs}o.solve(ci,dt*60);swoosh(dt)};
- o.strike=(C,kind,serve)=>{if(o.dv){o.dv.C=C.clone();o.snapC=C.clone();o.shot={kind,ty:'D'};return}const ty=serve?'sv':o.ty||type(C,kind);o.ty=null;const ks=serve?null:swing(C,kind,ty);o.snapNow=serve?contact(PZ.sv3,C,SR.clone()):ks[ks.length-1][1];o.snap=o.snapNow;o.snapC=C.clone();o.shot={kind:serve&&kind==='drop'?'drop':kind,ty,tb:!serve&&o.tb&&kind==='drop'&&(ty==='l'||ty==='bl'),C:C.clone()};o.K=serve?serveK(C,kind).map((k,i)=>i===3?[0,o.snapNow]:k):[...ks.slice(0,-1),...follow(o.snapNow,o.shot)];o.fol=0;o.sid=1};
+ o.strike=(C,kind,serve)=>{if(o.dv){o.dv.C=C.clone();o.snapC=C.clone();o.shot={kind,ty:'D'};return}const ty=serve?'sv':o.ty||type(C,kind);o.ty=null;const ks=serve?null:swing(C,kind,ty);o.snapNow=serve?contact(PZ.sv3,C,SR.clone()):ks[ks.length-1][1];o.snap=o.snapNow;o.snapC=C.clone();o.shot={kind:serve&&kind==='drop'?'drop':kind,ty,tb:!serve&&o.tb&&kind==='drop'&&(ty==='l'||ty==='bl'),C:C.clone()};o.K=serve?serveK(C,kind).map((k,i)=>i===3?[0,o.snapNow]:k):[...ks.slice(0,-1),...back(follow(o.snapNow,o.shot),o.shot)];o.fol=0;o.sid=1};
  return o}
 return{make,PZ}};
