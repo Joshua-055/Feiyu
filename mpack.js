@@ -20,6 +20,11 @@ function unpack(buf){const dv=new DataView(buf),hl=dv.getUint32(0,true),H=JSON.p
   new Int8Array(raw,d.nor,n*3).set(normals(P,I,n));
   if(d.h){const ix=new Uint16Array(raw,d.h[1],d.h[0]);let l=0;for(let i=0;i<ix.length;i++)ix[i]=l+=var_(24);for(const o of[d.h[2],d.h[3]]){const a=new Int16Array(raw,o,ix.length*3);for(let i=0;i<a.length;i++)a[i]=(i>2?a[i-3]:0)+zz(rd(25)|rd(26)<<8)}}}
  H.raw=raw;delete H.s;return H}
-async function load(url,on){const r=await fetch(url);if(!r.ok)throw Error('model '+r.status);const rd=r.body.getReader(),ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;on&&on(n)}return unpack(await new Response(new Blob(ch).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
-root.MPACK={walk,unpack,load,normals};
+/* 网站偶尔会临时出错（503）或断线：自动再试，最多 6 次 */
+async function again(f){for(let i=0;;i++)try{return await f(i)}catch(e){if(i>=5)throw e;await new Promise(r=>setTimeout(r,500*2**i))}}
+const get=(url,i)=>fetch(url,i?{cache:'reload'}:{}).then(r=>{if(!r.ok)throw Error(url+' '+r.status);return r});
+const bytes=url=>again(i=>get(url,i).then(r=>r.arrayBuffer()));
+const load=(url,on)=>again(i=>load1(url,on,i));
+async function load1(url,on,i){const r=await get(url,i);const rd=r.body.getReader(),ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;on&&on(n)}return unpack(await new Response(new Blob(ch).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
+root.MPACK={walk,unpack,load,normals,bytes};
 })(typeof window!=='undefined'?window:globalThis);
