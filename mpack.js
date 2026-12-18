@@ -26,5 +26,12 @@ const get=(url,i)=>fetch(url,i?{cache:'reload'}:{}).then(r=>{if(!r.ok)throw Erro
 const bytes=url=>again(i=>get(url,i).then(r=>r.arrayBuffer()));
 const load=(url,on)=>again(i=>load1(url,on,i));
 async function load1(url,on,i){const r=await get(url,i);const rd=r.body.getReader(),ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;on&&on(n)}return unpack(await new Response(new Blob(ch).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
-root.MPACK={walk,unpack,load,normals,bytes};
+/* 布料皱褶：每条边中间加一个点（顺序固定），位移先存原来的点，再存中点和两端平均的差 */
+function split(I,n){const m=new Map(),A=[],J=new Uint32Array(I.length*4);let k=0;const e=(a,b)=>{const q=a<b?a*65536+b:b*65536+a;let r=m.get(q);if(r==null){r=n+A.length/2;m.set(q,r);A.push(a<b?a:b,a<b?b:a)}return r};
+ for(let i=0;i<I.length;i+=3){const a=I[i],b=I[i+1],c=I[i+2],x=e(a,b),y=e(b,c),z=e(c,a);J.set([a,x,z,b,y,x,c,z,y,x,y,z],k);k+=12}return{E:Uint32Array.from(A),J}}
+const infl=async b=>new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+function folds(buf,H){const dv=new DataView(buf),hl=dv.getUint32(0,true),F=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl)));let at=4+hl;const lo=new Uint8Array(buf,at,F.n),hi=new Uint8Array(buf,at+F.n,F.n);let p=0;
+ for(const c in F.c)for(const k in F.c[c]){const d=H.c[c].p[k],n=d.n,s=split(new Uint16Array(H.raw,d.idx,d.f*3),n),N=n+s.E.length/2,o=F.c[c][k];o.D=o.k.map(()=>{const a=new Int16Array(N*3);for(let i=0;i<N*3;i++){const v=zz(lo[p]|hi[p]<<8);p++;if(i<n*3)a[i]=(i>2?a[i-3]:0)+v;else{const e=(i/3|0)-n,q=i%3;a[i]=v+((a[s.E[e*2]*3+q]+a[s.E[e*2+1]*3+q])>>1)}}return a});o.E=s.E;o.J=s.J}return F}
+
+root.MPACK={walk,unpack,load,normals,bytes,split,folds,infl};
 })(typeof window!=='undefined'?window:globalThis);

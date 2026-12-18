@@ -1,4 +1,4 @@
-/* 羽毛球馆音效。击球、鞋底、脚步、挥拍（sounds.flac）和观众（crowd.mp3）都是真实录音；只有球落地暂时是合成的。
+/* 羽毛球馆音效。击球、鞋底、脚步、挥拍（sounds.flac）和观众（crowd.mp3）都是真实录音；只有球落地和喘气声暂时是合成的。
    挥拍 BigSoundBank 1798；掌声 0019、3521；欢呼 0237；背景人声 3516；惊呼 Freesound 268932、324890；碰网 788265；鞋底和脚步 0938（都是 CC0） */
 (function(root){
 const R=Math.random,TAU=6.283185307;
@@ -25,11 +25,14 @@ const S={
  net(sr){const o=buf(sr,.4);mode(o,sr,120,.5,.03);burst(o,sr,.9,.03,300,2200,0,.004);burst(o,sr,.5,.09,700,4000,.02,.02);return norm(o,.8)},
  /* 体育馆混响 */
  hall(sr){const T=1.5,n=sr*T|0,c=[new Float32Array(n),new Float32Array(n)];c.forEach((o,k)=>{let l=0;for(let i=0;i<n;i++){const t=i/sr,al=.75*Math.exp(-t*2.6)+.08;l+=al*((R()*2-1)-l);o[i]=l*Math.exp(-t*4.6)*(t<.012?0:1)*.5}for(const[t,a]of[[.013,.6],[.021,.5],[.034,.42],[.047,.3],[.063,.26]])o[(t+k*.0017)*sr|0]+=a});return c}};
+/* 喘气：气流噪声过口腔共鸣。in 吸气偏亮偏急，ex 呼气像“哈” */
+S.breath=(sr,ex)=>{const T=ex?.62+R()*.14:.42+R()*.1,n=sr*T|0,o=new Float32Array(n),F=ex?[[640,.9,120],[1180,1,190],[2500,.34,380],[3600,.12,600]]:[[980,.45,220],[1750,.8,320],[2900,.75,520],[4600,.4,900]],j=.93+R()*.14,st_=F.map(()=>[0,0]);let tr=0;
+ const c=F.map(([f,g,b])=>{const r=Math.exp(-Math.PI*b/sr);return[2*r*Math.cos(TAU*f*j/sr),-r*r,g*(1-r)]});for(let i=0;i<n;i++){const u=i/n,x=R()*2-1;tr+=(R()-.5-tr*.02)*.012;let y=0;for(let q=0;q<4;q++){const s=st_[q],[a1,a2,g]=c[q],v=x*g+a1*s[0]+a2*s[1];s[1]=s[0];s[0]=v;y+=v}const e=ex?Math.min(1,u/.09)*Math.pow(1-u,1.5)*(1+.5*Math.exp(-u*9)):Math.pow(Math.sin(Math.PI*Math.pow(u,.72)),1.25);o[i]=y*e*(1+tr)}let m=0;for(const v of o)m=Math.max(m,Math.abs(v));for(let i=0;i<n;i++)o[i]*=.8/m;return o};
 root.SND=S;
 /* 播放器 */
 const REAL={"h0":[[0.0,0.621],[0.651,0.621],[1.302,0.621],[1.953,0.621],[2.604,0.621],[3.255,0.621]],"h1":[[3.906,0.621],[4.557,0.621],[5.208,0.621],[5.859,0.621],[6.51,0.621],[7.161,0.621]],"h2":[[7.812,0.621],[8.463,0.621],[9.114,0.621],[9.765,0.621],[10.416,0.621]],"h3":[[11.067,0.621],[11.718,0.621],[12.369,0.621],[13.02,0.621],[13.671,0.621]],"sq":[[14.322,0.21363],[14.56563,0.16872],[14.76434,0.11384],[14.90819,0.11884],[15.05703,0.14628],[15.23331,0.11134],[15.37466,0.18369],[15.58834,0.12881],[15.74716,0.15875],[15.93591,0.14628],[16.11219,0.16125],[16.30344,0.16872]],"sw": [[18.08316, 0.265]], "sl": [[18.08316, 0.265]], "nt": [[18.39816, 0.152], [18.60016, 0.158], [18.80816, 0.278]],"st":[[16.50216,0.16137],[16.69353,0.16137],[16.88491,0.16137],[17.07628,0.16137],[17.26766,0.16137],[17.45903,0.16137],[17.65041,0.16137],[17.84178,0.16137]]};
 const CRW={"cl":[[0.0,3.16],[3.22,3.16],[6.44,3.16]],"ov":[[9.66,8.06]],"cs":[[17.78,2.16],[20.0,2.16],[22.22,2.16]],"ch":[[24.44,2.66]],"oh":[[27.16,3.26],[30.48,3.16]],"oo":[[36.62,3.26]]},MU=[40.09, 17.0];
-root.makeAudio=()=>{let real=null,crd=null;const cf=MPACK.bytes('crowd.mp3?v=36').catch(()=>null);const file=MPACK.bytes('sounds.flac?v=36').catch(()=>null);let ac,out,wet,amb,B={},on=true,ready=false,ag;const last={};
+root.makeAudio=()=>{let real=null,crd=null;const cf=MPACK.bytes('crowd.mp3?v=37').catch(()=>null);const file=MPACK.bytes('sounds.flac?v=37').catch(()=>null);let ac,out,wet,amb,B={},on=true,ready=false,ag;const last={};
  const A={get ok(){return ready},get real(){return !!real},peek(){return[ac,out]},
   start(){if(ac){if(ac.state==='suspended')ac.resume().catch(()=>{});return}
    try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}ac.resume&&ac.resume().catch(()=>{});
@@ -39,7 +42,7 @@ root.makeAudio=()=>{let real=null,crd=null;const cf=MPACK.bytes('crowd.mp3?v=36'
    file.then(d=>d&&new Promise((y,n)=>ac.decodeAudioData(d.slice(0),y,n))).then(b=>{if(b){real=b;ready=true}}).catch(()=>{});
    const jobs=[];for(const[k,p]of[['h0',.06],['h1',.35],['h2',.68],['h3',1]])for(let i=0;i<4;i++)jobs.push(()=>add(k,S.hit(sr,p)));
    for(let i=0;i<3;i++)jobs.push(()=>{add('sw',S.swish(sr,.9));add('sl',S.swish(sr,.25));add('fl',S.floor(sr))});for(let i=0;i<7;i++)jobs.push(()=>{add('sq',S.squeak(sr));add('st',S.step(sr))});
-   jobs.push(()=>add('nt',S.net(sr)),()=>add('cg',S.full(sr)),()=>{ready=true});
+   for(let i=0;i<4;i++)jobs.push(()=>{add('bi',S.breath(sr,0));add('bx',S.breath(sr,1))});jobs.push(()=>add('nt',S.net(sr)),()=>add('cg',S.full(sr)),()=>{ready=true});
    /* 观众：背景人声一直循环，左右两份错开 */
    cf.then(d=>d&&new Promise((y,n)=>ac.decodeAudioData(d.slice(0),y,n))).then(b=>{if(!b)return;crd=b;ag=ac.createGain();ag.gain.value=0;ag.gain.linearRampToValueAtTime(.07,ac.currentTime+2);ag.connect(out);const w=ac.createGain();w.gain.value=.5;ag.connect(w).connect(wet);for(const[r,pn,o]of[[1,-.55,0],[.96,.55,MU[1]*.47]]){const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=MU[0];s.loopEnd=MU[0]+MU[1];s.playbackRate.value=r;const p=ac.createStereoPanner?ac.createStereoPanner():ac.createGain();if(p.pan)p.pan.value=pn;s.connect(p).connect(ag);s.start(0,MU[0]+o)}}).catch(()=>{});
    const run=()=>{const t=performance.now();while(jobs.length&&performance.now()-t<9)jobs.shift()();if(jobs.length)setTimeout(run,8)};run()},
