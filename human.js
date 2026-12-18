@@ -220,7 +220,7 @@ if(uFp>.5){float nr_=smoothstep(.06,.1,length(vViewPosition)),ds_=fract(52.9829*
  diffuseColor.rgb=c*vec3(1.13,.985,.87);${idx===2?'if(vP.y<'+(j.sh1R.y-.12).toFixed(3)+')diffuseColor.rgb=vec3(.013,.013,.015);':''}}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor-.16*kLip+.25*kPor-kOil*(.07+.26*uSwt)-uSwt*.1*smoothstep(.62,.8,n3(vP*420.))*kDt,.2,.9);').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {vec3 sp=-vViewPosition,sx=dFdx(sp),sy=dFdy(sp),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1)*faceDirection,hh=kH+uSwt*.00035*smoothstep(.66,.78,n3(vP*300.+5.))*kDt;vec3 gr=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2);normal=normalize(abs(dt)*normal-gr);}`).replace('#include <lights_physical_pars_fragment>',T.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;','vec3 w_=vec3(.34,.13,.07),sn_=clamp((vec3(dot(geometryNormal,directLight.direction))+w_)/(1.+w_),0.,1.);vec3 irradiance=mix(sn_*sn_*(3.-2.*sn_),sn_,.6)*directLight.color;'))};return m}
 
-function make(idx,par,rcol,print){
+function make(idx,par,rcol,print,sty){const sty0=H.sty;if(sty){H.sty=(H.sty||STY).slice();H.sty[idx]=sty}
  const D=H.c[idx],j={};for(const k in D.j)j[k]=V(...D.j[k]);const hs=j.pelvis.y/.972,g=new T.Group();par.add(g);
  const bones=H.b.map(n=>{const b=new T.Bone();b.name=n;b.position.copy(j[n]);g.add(b);return b}),B={};H.b.forEach((n,i)=>B[n]=bones[i]);
  const sk=new T.Skeleton(bones,H.b.map(n=>new T.Matrix4().makeTranslation(-j[n].x,-j[n].y,-j[n].z)));
@@ -254,7 +254,7 @@ transformed+=uSw*cw+objectNormal*cw*length(uSw)*(${FO?'.07':'.22'}*sin(position.
  /* 第一人称时不画自己的头（影子还在） */
  o.band=bandG;o.fp=on=>{CL.uFq.value=on?1:0;const m=fm.material;m.userData.fp0=on?1:0;if(m.userData.fp)m.userData.fp.value=on?1:0;eyM.visible=!on;if(haS)haS.visible=!on;haM.material.colorWrite=haM.material.depthWrite=!on};
  /* 左手手形。k：0 自然，1 张开，2 拿住球 */
- const GT=[.7,1,1.5],gcAt=(a,th)=>{if(!a.gs)return;const u=clamp((GT[1]-th)/(GT[1]-GT[0]),0,1),v=clamp((th-GT[1])/(GT[2]-GT[1]),0,1);a.gc.copy(a.gs[1]).lerp(a.gs[u>0?0:2],u||v);const m=fm.morphTargetInfluences;if(m&&m.length>7){m[6]=u;m[7]=v}};
+ H.sty=sty0;const GT=[.7,1,1.5],gcAt=(a,th)=>{if(!a.gs)return;const u=clamp((GT[1]-th)/(GT[1]-GT[0]),0,1),v=clamp((th-GT[1])/(GT[2]-GT[1]),0,1);a.gc.copy(a.gs[1]).lerp(a.gs[u>0?0:2],u||v);const m=fm.morphTargetInfluences;if(m&&m.length>7){m[6]=u;m[7]=v}};
  const hw=[0,0];o.hand=(k,dt,v=20)=>{const a=1-Math.exp(-dt*v);hw[0]+=((k===1?1:0)-hw[0])*a;hw[1]+=((k===2?1:0)-hw[1])*a;const m=fm.morphTargetInfluences;if(m&&m.length>5){m[4]=hw[0];m[5]=hw[1]}};
  /* 衣服惯性和表情。v: 局部速度 */
  const fw=new Float32Array(FO?FO.key.length:0),ff=new Float32Array(17),fq=Q(),fr=Q(),fv=V(),fR=[['R',1],['L',-1]];
