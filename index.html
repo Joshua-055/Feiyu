@@ -179,13 +179,13 @@ summary{margin-top:14px;min-height:36px;cursor:pointer;color:var(--dim);font-siz
  <p id="gt">左边摇杆移动，右边按钮击球。横着拿手机看得更清楚。</p></aside></main>
 
 <script src="three.min.js"></script><script src="peerjs.min.js"></script>
-<script src="mpack.js?v=41"></script><script src="human.js?v=41"></script><script src="sound.js?v=41"></script>
+<script src="mpack.js?v=42"></script><script src="human.js?v=42"></script><script src="sound.js?v=42"></script>
 <script>
 (async()=>{
 const $=i=>document.getElementById(i),T=window.THREE;
 if(!T){LDR.fail('球场没有准备好，请检查网络后再试。');throw new Error('three missing')}
-let HM;const FO_=MPACK.bytes('fold.bin?v=41').then(MPACK.infl).catch(()=>null);const MSZ=572e3;
-try{const on=n=>LDR.go(.08+.74*Math.min(1,n/MSZ),n>MSZ*.67?'裁判和观众入场':n>MSZ*.25?'球员入场':'');const H_=await MPACK.load('model.bin?v=41',on);
+let HM;const FO_=MPACK.bytes('fold.bin?v=42').then(MPACK.infl).catch(()=>null);const MSZ=572e3;
+try{const on=n=>LDR.go(.08+.74*Math.min(1,n/MSZ),n>MSZ*.67?'裁判和观众入场':n>MSZ*.25?'球员入场':'');const H_=await MPACK.load('model.bin?v=42',on);
  LDR.go(.86,'比赛马上开始');await new Promise(y=>setTimeout(y,30));HM=Human(H_,await FO_.then(f=>f&&MPACK.folds(f,H_)).catch(()=>null),matchMedia('(pointer:coarse)').matches?0:1);LDR.go(.92);await new Promise(y=>setTimeout(y,40))}catch(e){LDR.fail('球员没有到齐，请检查网络后再试。');throw e}
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const R=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
@@ -324,7 +324,7 @@ const ribbonT=(k,c)=>{if(!ribG||k===ribK)return;ribK=k;const g=ribG,w=g.canvas.w
  for(let r=0;r<TOP;r++){const y=Y(r);add(box(r<8?30:44,y,RW),st1,0,y/2,-10.6-r*RW);add(box(30,.03,.05),edge,0,y,-10.6-r*RW+RW/2);for(const q of[-1,1]){add(box(RW,y,19.5),st1,q*(7.6+r*RW),y/2,-.8);add(box(.05,.03,19.5),edge,q*(7.6+r*RW-RW/2),y,-.8)}}
  const led=new T.MeshBasicMaterial({color:'#6b5a40'});for(let r=0;r<ROW;r++){for(const x of[-5.2,0,5.2])add(box(.5,.025,.03),led,x,Y(r)-.06,-10.6-r*RW+RW/2+.01);for(const q of[-1,1])for(const z of[-4.4,2.2])add(box(.03,.025,.5),led,q*(7.6+r*RW-RW/2-.01),Y(r)-.06,z)}
  // 座椅
- const o=new T.Object3D(),tx=new T.TextureLoader().load('crowd.webp?v=41',undefined,undefined,()=>{let n=0;const go=()=>setTimeout(()=>{const m=new Image();m.onload=()=>{tx.image=m;tx.needsUpdate=true};m.onerror=()=>{if(++n<5)go()};m.src='crowd.webp?v=41&r='+n},700*2**n);go()});tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;CU.uM.value=tx;LDR.tx=tx;let crowdM;
+ const o=new T.Object3D(),tx=new T.TextureLoader().load('crowd.webp?v=42',undefined,undefined,()=>{let n=0;const go=()=>setTimeout(()=>{const m=new Image();m.onload=()=>{tx.image=m;tx.needsUpdate=true};m.onerror=()=>{if(++n<5)go()};m.src='crowd.webp?v=42&r='+n},700*2**n);go()});tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;CU.uM.value=tx;LDR.tx=tx;let crowdM;
  const mk=(seats,par,nz)=>{const sb=new T.InstancedMesh(box(.46,.46,.05),lam('#5a0f1a'),seats.length),ss=new T.InstancedMesh(box(.46,.05,.4),lam('#420a13'),seats.length);seats.forEach(([x,r,q,z],i)=>{const y=Y(r),a=q?-q*Math.PI/2:0;o.rotation.set(0,a,0);o.position.set(x+(q?q*.3:0),y+.66,z-(q?0:.3)*nz);o.updateMatrix();sb.setMatrixAt(i,o.matrix);o.position.set(x+(q?q*.1:0),y+.42,z-(q?0:.1)*nz);o.updateMatrix();ss.setMatrixAt(i,o.matrix)});par.add(sb,ss);
  // 观众
  const P=seats.filter(()=>R()<.9),g=new T.InstancedBufferGeometry(),pl=new T.PlaneGeometry(1.2,1.5);g.index=pl.index;g.setAttribute('position',pl.attributes.position);g.setAttribute('uv',pl.attributes.uv);
@@ -747,19 +747,29 @@ function openShot(p,q){const b=brain(p);if(!b||q.set)return;q.set=1;const fz=Mat
  if(b>1&&y>2.05&&q.kind==='smash'&&dep>3&&fz>3.6&&R()<.2)q.fake='drop'; // 看起来要杀，其实吊
  else if(b>1&&q.zone==='front'&&q.kind==='drop'&&fz<3.4&&R()<.22)q.fake='clear'} // 看起来放网，其实推后场
 /* ---------- 双打：谁接、站哪里、打哪里 ---------- */
-/* 来球交给谁：比较两个人谁更早、更顺手打得到。发球只能由接发球的人接 */
-function assign(){const s=-(st.last?st.last.s:1);if(st.isServe){st.tk=st.rv;return}let b=null;for(const p of P4)if(p.s===s){const hu=p===me,c=plan(p,hu?4.2:lv().sp,hu?.12:lv().react*.6);let v=99;if(c){const back=c.z*s-p.z*s;v=Math.max(0,-c.k)*8+c.n*DT*.9+Math.hypot(c.x-p.x,c.z-p.z)*.3+(back>1.1?.35:0)+(c.bs?.1:0)-(hu?.1:0)}p.side=0;p.bs=p.wd=null;if(!b||v<b.v)b={p,v}}st.tk=b.p}
+/* 来球交给谁：先比谁更早、更顺手打得到，再按双打的习惯分：
+   前后站，网前归前面的人，后场归后面的人；左右站，中间的球归正手在中间的人（左半边那个）；刚打完还没站稳的人少接一点 */
+function assign(){const s=-(st.last?st.last.s:1);if(st.isServe){st.tk=st.rv;return}let b=null;for(const p of P4)if(p.s===s){const hu=p===me,m=mate(p),c=plan(p,hu?4.2:lv().sp,hu?.12:lv().react*.6);let v=99;if(c){const lz=c.z*s,d=(p.x-m.x)*s,f=m.z*s-p.z*s;v=Math.max(0,-c.k)*8+c.n*DT*.9+Math.hypot(c.x-p.x,c.z-p.z)*.3+(lz-p.z*s>1.1?.35:0)+(c.bs?.1:0)-(hu?.1:0)+(p===st.pv?.12:0);
+  if(Math.abs(f)>1.3){if(lz<2.7&&f>0||lz>3.7&&f<0)v-=.16}else if(Math.abs(d)>.9&&Math.abs(st.path[c.n*3])<.6&&d<0)v-=.2}p.side=0;p.bs=p.wd=null;if(!b||v<b.v)b={p,v}}st.tk=b.p}
 /* 抢接：喊“我来”，够得到队友就让给你。补位：轮到你却没动，或者你根本到不了，队友会去救 */
 function claim(){if(!st.dbl||st.ph!=='rally'||st.last!==op||st.net||st.isServe||st.tk!==ma||me.dive||ma.dive||ma.wind>0)return;const e=me.est=plan(me,4.2,0);if(!e||e.n>=1e8||e.k<-.12||st.step>=e.n){chip('这球你够不到，交给队友');return}st.tk=me;ma.plan=me.plan=null;chip('我来！')}
 function retake(){if(st.last!==op||st.net||st.isServe||st.tk!==me||me.wind>0||me.dive)return;const e=me.est,far=!e||e.n>=1e8||e.k<-.3;if(me.hold?far&&st.step*DT>.25:e&&st.step>e.n+5){const c=scan(ma,lv().sp,.05,false);if(c&&c.k>-.05){st.tk=ma;ma.plan=null}}}
-/* 打完一拍决定阵形：往下打就一前一后，挑高就左右分边 */
-function shape(p,kind){const m=mate(p),s=p.s,att=kind!=='clear';p.fm=m.fm=att?1:0;if(att){const fr=st.isServe?p:Math.abs(p.z)>3.3?m:p;fr.ro=1;mate(fr).ro=-1}else{const l=p.x<m.x?p:m;l.ro=-1;mate(l).ro=1}}
-/* 没轮到自己打时站哪里。队友会看着你实际的位置去补空档 */
-function form(p,dt,sp){const m=mate(p),s=p.s,n=st.path.length-3,bx=n>0?st.path[n]:0,own=st.last===TM(p);if(own&&p===st.lp&&st.step*DT<(p.jl?.5:.2)){walk(p,p.x,p.z,0,dt);return}
- let att=p.fm,x,z;if(!own&&!st.net){const q=m.plan||m.est;att=q&&q.n<1e8&&(q.y||1)>1.9&&q.z*s>3?2:p.fm}
- if(att===2){x=clamp(m.x*.35,-.8,.8);z=2.4}
- else if(att){const d=m.z*s-p.z*s;if(Math.abs(d)>.9)p.ro=d>0?1:-1;else if(m.ro===p.ro)p.ro=m.ro===1?-1:1;p.ro>0?(x=clamp(bx*.4,-1,1),z=2.3):(x=clamp(bx*.22-m.x*.15,-.9,.9),z=4.9)}
- else{const d=m.x-p.x;if(Math.abs(d)>.7)p.ro=d>0?-1:1;else if(m.ro===p.ro)p.ro=m.ro===1?-1:1;x=p.ro*1.4+clamp(bx*.12,-.35,.35);z=3.75}
+/* 打完一拍决定阵形：往下压就一前一后，挑高就左右分开。谁去哪个位置，看怎么换两个人都最快到位（rec：刚打完的人要先收拍） */
+const spotA=(fr,bx,s)=>fr?[clamp(bx*.45,-1.25,1.25),s*2.2]:[clamp(bx*.22,-.8,.8),s*4.75];
+/* 左右防守：整体往球那边挪。正对着球的人站宽、站深一点守直线；斜对角的人往中间、往前收。球在对方网前又高，两个人都往后退 */
+const spotD=(side,bx,bz,s)=>{const u=clamp(bx/2.4,-1,1),k=Math.abs(u),near=u*side>0;return[side*(1.38+(near?.22:-.3)*k),s*(3.85+(near?.25:-.3)*k+(Math.abs(bz)<2.6?.5:0))]};
+function shape(p,kind){const m=mate(p),s=p.s,n=st.path.length-3,bx=st.path[n]||0,bz=st.path[n+2]||0,att=kind!=='clear',far=(q,[x,z],r)=>Math.hypot(q.x+q.vx*.2-x,q.z+q.vz*.2-z)+r,cost=(A,B)=>Math.max(far(p,A,1),far(m,B,0))+.25*(far(p,A,1)+far(m,B,0));p.fm=m.fm=att?1:0;st.pv=p;
+ if(st.isServe){p.ro=att?1:p.x<m.x?-1:1;m.ro=-p.ro;return}
+ if(att)p.ro=cost(spotA(1,bx,s),spotA(0,bx,s))<=cost(spotA(0,bx,s),spotA(1,bx,s))?1:-1;else p.ro=cost(spotD(1,bx,bz,s),spotD(-1,bx,bz,s))<=cost(spotD(-1,bx,bz,s),spotD(1,bx,bz,s))?1:-1;m.ro=-p.ro}
+/* 没轮到自己打时站哪里。队友会看着你实际的位置去补空档；你自己跑到哪里，他就换去另一边 */
+function form(p,dt,sp){const m=mate(p),s=p.s,n=st.path.length-3,bx=n>0?st.path[n]:0,bz=n>0?st.path[n+2]:0,own=st.last===TM(p);if(own&&p===st.lp&&st.step*DT<(p.jl?.5:.2)){walk(p,p.x,p.z,0,dt);return}
+ let att=p.fm,x,z;const q=!own&&!st.net?m.plan||m.est:null;
+ if(q&&q.n<1e8){const qz=q.z*s,y=q.y||1;if(p.fr!==st.rally){p.fr=st.rally;p.fa=y>1.9&&qz>2.9?2:qz<2.6?3:p.fm&&qz>3.2?4:p.fm}att=p.fa}
+ if(att===2){x=clamp(m.x*.4,-1,1);z=2.4} // 队友在后面准备下压：我上网前封
+ else if(att===3){x=clamp(-q.x*.25,-.6,.6);z=4.3} // 队友在网前：我守他身后
+ else if(att===4){x=(m.x>0?-1:1)*1.15;z=3.3} // 队友在后场被动：我补另外半边，不再贴网
+ else if(att){const d=m.z*s-p.z*s;if(Math.abs(d)>1.2)p.ro=d>0?1:-1;else if(m.ro===p.ro)p.ro=-m.ro;[x,z]=spotA(p.ro>0,bx,s);z*=s}
+ else{const d=m.x-p.x;if(Math.abs(d)>1)p.ro=d>0?-1:1;else if(m.ro===p.ro)p.ro=-m.ro;[x,z]=spotD(p.ro,own?bx:m.x*.6,own?bz:6,s);z*=s}
  {const dx=p.x-m.x,dz=p.z-m.z,d=Math.hypot(dx,dz)||1;if(d<1.15){const k=(1.15-d)*1.6;x+=dx/d*k;z+=dz/d*k*s}}
  const tz=s*clamp(z,1.4,6),D=Math.hypot(x-p.x,tz-p.z);if(D<.12&&Math.hypot(p.vx,p.vz)<.3)walk(p,p.x,p.z,0,dt);else walk(p,x,tz,sp,dt)}
 /* 双打球路：高球多下压，中场平抽，防守挑后场两角；落点挑两个人都远的地方 */
@@ -768,7 +778,9 @@ function dblKind(p,q,dep,y,L,Y){const r=R(),a=(.62+.38*L.aggr)*Math.sqrt(Y.ag),d
  else if(df)q.kind=r<.5?'clear':r<.72?'drop':'smash';
  else if(dep<2.5)q.kind=y>1.64?(r<.85?'smash':'drop'):r<.3+Y.fr*.5?'drop':'clear';
  else q.kind=r<.52*a?'smash':r<.52*a+(1-.52*a)*.5?'clear':'drop';
- const F=foes(p),hi=y>1.9,td=q.kind==='clear'?6:q.kind==='smash'?(hi?4.4:5.2):hi?2:1.35,W_=AX(),pick=R()<[.35,.6,.85][Math.max(0,LV.indexOf(L))];let b=null;for(const x of[-.92,-.5,0,.5,.92]){const d=Math.min(...F.map(f=>Math.hypot(f.x-x*W_,(Math.abs(f.z)-td)*.8)))+R()*(pick?.5:2.6);if(!b||d>b.d)b={d,x}}q.dx=b.x+gauss()*.07}
+ const F=foes(p),hi=y>1.9,b_=Math.max(0,LV.indexOf(L)),pz=F.map(f=>Math.abs(f.z+f.vz*.25)),px=F.map(f=>f.x+f.vx*.25),fb=Math.abs(pz[0]-pz[1])>1.5,sd=!fb&&Math.abs(px[0]-px[1])>1.5;
+ if(R()<(p.s<0?[0,.25,.2]:[.1,.3,.4])[b_]){if(q.kind==='drop'&&Math.min(...pz)<2.4&&Math.max(...pz)<4)q.kind='clear';else if(q.kind==='clear'&&hi&&sd&&Math.min(...pz)>3.6)q.kind='drop'} // 都压上来就挑后场，都退后就吊网前
+ const td=q.kind==='clear'?6:q.kind==='smash'?(hi?4.4:5.2):hi?2:1.35,W_=AX(),pick=R()<(p.s<0?[.15,.55,.55]:[.35,.6,.85])[b_];let b=null;for(const x of[-.92,-.5,0,.5,.92]){const d=Math.min(...px.map((f,i)=>Math.hypot(f-x*W_,(pz[i]-td)*.8)))+(sd&&!x&&q.kind==='smash'?p.s<0?b_&&.35:.6:0)+R()*(pick?.5:2.6);if(!b||d>b.d)b={d,x}}q.dx=b.x+gauss()*.07} // 左右站时两人中间最难分，多往那里杀
 function ai(p,dt){if(nt()){remote(p,dt);return}const L=lv(),Y=sty(),foe=other(p);
  if(st.prac){walk(p,p.tx,p.tz,2.6,dt);return}
  if(st.ph==='serve'){if(st.srv===p&&P4.every(o=>here(o)&&!o.dive)&&(p.srvW=(p.srvW||0)+dt)>.7){p.srvW=0;toss(p,R()<(st.dbl?.84:.45)?'drop':'clear',R()*2-1)}return}
