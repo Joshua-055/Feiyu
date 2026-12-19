@@ -46,7 +46,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
  <p id="lds" role="status">球员热身中</p><p id="ldt" aria-hidden="true"></p></div>
 <script>
 /* 开场画面：进度只画成球场边线，不出现下载字样 */
-const LDR=(()=>{const $=i=>document.getElementById(i),tips=['按住架拍，放开击球。先站好位置，再架拍。','外圈和内圈重合的那一刻放开，球又深又快。','按住时，方向键选落点。','网前架满拍再放开，就是搓球。','国手会记住你常打哪里，记得多变线。','对手站得太靠后，就把球放短。','球太远够不到，可以鱼跃救球。'];let k=Math.random()*tips.length|0,p=0;
+const LDR=(()=>{const $=i=>document.getElementById(i),tips=['按住架拍，放开击球。先站好位置，再架拍。','外圈和内圈重合的那一刻放开，球又深又快。','按住时，方向键选落点。','网前按住 L，时机准就是搓球；快速点一下是普通放网。','国手会记住你常打哪里，记得多变线。','对手站得太靠后，就把球放短。','球太远够不到，可以鱼跃救球。'];let k=Math.random()*tips.length|0,p=0;
  const tip=()=>{$('ldt').style.opacity=0;setTimeout(()=>{$('ldt').textContent=tips[k++%tips.length];$('ldt').style.opacity=1},k?300:0)};$('ldt').textContent=tips[k++%tips.length];const t=setInterval(tip,3600);
  return{go(v,s){p=Math.max(p,v);$('ldb').style.transform='scaleX('+p+')';if(s&&$('lds').textContent!==s)$('lds').textContent=s},done(){if(!$('ld'))return;clearInterval(t);this.go(1);const m=$('menu');if(m){m.inert=false;const r=$('room'),n=$('nn');r&&!r.hidden&&!n.value&&n.focus({preventScroll:true})}setTimeout(()=>{$('ld').classList.add('out');setTimeout(()=>$('ld').remove(),700)},320)},
   fail(s){clearInterval(t);$('ld').classList.add('no');$('lds').textContent=s;$('ldt').textContent='';const b=document.createElement('button');b.textContent='再试一次';b.onclick=()=>location.reload();$('ld').append(b)}}})();LDR.go(.04);
@@ -190,13 +190,13 @@ summary{margin-top:14px;min-height:36px;cursor:pointer;color:var(--dim);font-siz
  <p id="gt">左边摇杆移动，右边按钮击球。横着拿手机看得更清楚。</p></aside></main>
 
 <script src="three.min.js"></script><script src="peerjs.min.js"></script>
-<script src="mpack.js?v=47"></script><script src="human.js?v=47"></script><script src="sound.js?v=47"></script>
+<script src="mpack.js?v=48"></script><script src="human.js?v=48"></script><script src="sound.js?v=48"></script>
 <script>
 (async()=>{
 const $=i=>document.getElementById(i),T=window.THREE;
 if(!T){LDR.fail('球场没有准备好，请检查网络后再试。');throw new Error('three missing')}
-let HM;const FO_=MPACK.bytes('fold.bin?v=47').then(MPACK.infl).catch(()=>null);const MSZ=572e3;
-try{const on=n=>LDR.go(.08+.74*Math.min(1,n/MSZ),n>MSZ*.67?'裁判和观众入场':n>MSZ*.25?'球员入场':'');const H_=await MPACK.load('model.bin?v=47',on);
+let HM;const FO_=MPACK.bytes('fold.bin?v=48').then(MPACK.infl).catch(()=>null);const MSZ=572e3;
+try{const on=n=>LDR.go(.08+.74*Math.min(1,n/MSZ),n>MSZ*.67?'裁判和观众入场':n>MSZ*.25?'球员入场':'');const H_=await MPACK.load('model.bin?v=48',on);
  LDR.go(.86,'比赛马上开始');await new Promise(y=>setTimeout(y,30));HM=Human(H_,await FO_.then(f=>f&&MPACK.folds(f,H_)).catch(()=>null),matchMedia('(pointer:coarse)').matches?0:1);LDR.go(.92);await new Promise(y=>setTimeout(y,40))}catch(e){LDR.fail('球员没有到齐，请检查网络后再试。');throw e}
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const R=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
@@ -382,7 +382,7 @@ const ribbonT=(k,c)=>{if(!ribG||k===ribK)return;ribK=k;const g=ribG,w=g.canvas.w
  for(let r=0;r<TOP;r++){const y=Y(r);add(box(r<8?30:44,y,RW),st1,0,y/2,-10.6-r*RW);add(box(30,.03,.05),edge,0,y,-10.6-r*RW+RW/2);for(const q of[-1,1]){add(box(RW,y,19.5),st1,q*(7.6+r*RW),y/2,-.8);add(box(.05,.03,19.5),edge,q*(7.6+r*RW-RW/2),y,-.8)}}
  const led=new T.MeshBasicMaterial({color:'#6b5a40'});for(let r=0;r<ROW;r++){for(const x of[-5.2,0,5.2])add(box(.5,.025,.03),led,x,Y(r)-.06,-10.6-r*RW+RW/2+.01);for(const q of[-1,1])for(const z of[-4.4,2.2])add(box(.03,.025,.5),led,q*(7.6+r*RW-RW/2-.01),Y(r)-.06,z)}
  // 座椅
- const o=new T.Object3D(),tx=new T.TextureLoader().load('crowd.webp?v=47',undefined,undefined,()=>{let n=0;const go=()=>setTimeout(()=>{const m=new Image();m.onload=()=>{tx.image=m;tx.needsUpdate=true};m.onerror=()=>{if(++n<5)go()};m.src='crowd.webp?v=47&r='+n},700*2**n);go()});tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;CU.uM.value=tx;LDR.tx=tx;let crowdM;
+ const o=new T.Object3D(),tx=new T.TextureLoader().load('crowd.webp?v=48',undefined,undefined,()=>{let n=0;const go=()=>setTimeout(()=>{const m=new Image();m.onload=()=>{tx.image=m;tx.needsUpdate=true};m.onerror=()=>{if(++n<5)go()};m.src='crowd.webp?v=48&r='+n},700*2**n);go()});tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;CU.uM.value=tx;LDR.tx=tx;let crowdM;
  const mk=(seats,par,nz)=>{const sb=new T.InstancedMesh(box(.46,.46,.05),lam('#5a0f1a'),seats.length),ss=new T.InstancedMesh(box(.46,.05,.4),lam('#420a13'),seats.length);seats.forEach(([x,r,q,z],i)=>{const y=Y(r),a=q?-q*Math.PI/2:0;o.rotation.set(0,a,0);o.position.set(x+(q?q*.3:0),y+.66,z-(q?0:.3)*nz);o.updateMatrix();sb.setMatrixAt(i,o.matrix);o.position.set(x+(q?q*.1:0),y+.42,z-(q?0:.1)*nz);o.updateMatrix();ss.setMatrixAt(i,o.matrix)});par.add(sb,ss);
  // 观众
  const P=seats.filter(()=>R()<.9),g=new T.InstancedBufferGeometry(),pl=new T.PlaneGeometry(1.2,1.5);g.index=pl.index;g.setAttribute('position',pl.attributes.position);g.setAttribute('uv',pl.attributes.uv);
@@ -518,7 +518,7 @@ function handOf(p){const k=st.pk,D=p.h.PK;if(p.dive)return p.dive.t>p.dive.tc?1:
  if(st.ph==='feed')return p===op?2:0;if(st.ph!=='serve'||st.srv!==p)return 0;const t=p.srvT>0?p.srvT/lv().ts:9;return t>=REL?2:t>REL-.24?1:0}
 /* 这个高度和位置能不能搓 */
 const tumOK=(p,c)=>c.y>.75&&c.y<=1.9&&c.z*p.s<2.4&&c.z*p.s>.02;
-const tbOn=(p,e)=>{if(!e||!e.C||e.kind!=='drop'||st.ph!=='rally')return false;if(isR(p))return!!e.tb;const n=Math.min(st.path.length/3-1,st.step+Math.max(0,Math.round(e.ttc/DT)))*3,c=t1.set(st.path[n],st.path[n+1],st.path[n+2]);if(!tumOK(p,c))return false;return p===me&&!st.demo?spinS()<=.33&&(p.hold?p.hold.t+e.ttc/lv().ts>.42:p.wind>0&&p.pw>.95):!!(p.plan&&p.plan.sp)};
+const tbOn=(p,e)=>{if(!e||!e.C||e.kind!=='drop'||st.ph!=='rally')return false;if(isR(p))return!!e.tb;const n=Math.min(st.path.length/3-1,st.step+Math.max(0,Math.round(e.ttc/DT)))*3,c=t1.set(st.path[n],st.path[n+1],st.path[n+2]);if(!tumOK(p,c))return false;return p===me&&!st.demo?spinS()<=.33&&(p.hold?p.hold.t+e.ttc/lv().ts>.2:p.wind>0&&p.pw>=.37):!!(p.plan&&p.plan.sp)};
 function pose(p,dt){p.h.hand(handOf(p),dt,26);const K_=st.ph==='pick'?st.pk:null,mn=K_&&K_.p===p,gx=mn&&K_.n<4?K_.gx:p.tx,gz=mn&&K_.n<4?K_.gz:p.tz;const ts=lv().ts,wk=st.ph==='interval'||(st.ph==='serve'||K_&&!(mn&&(K_.n===1||K_.n===3||K_.n===4&&K_.t<.55))||st.ph==='point'&&st.t>.75)&&Math.hypot(gx-p.x,gz-p.z)>.32,sv=st.ph==='serve'&&st.srv===p&&!wk||mn&&K_.n===3,pm=!K_?null:mn?(K_.n===1?'pick':K_.n===2?'carry':null):K_.o!==p?null:K_.n===4&&K_.t>K_.F*.3?'catch':K_.n===5?'carry':null,carry=st.ph==='serve'&&st.srv===p&&wk;s=p.s,sp=Math.hypot(p.vx-(p.ox||0),p.vz-(p.oz||0));p.acc=mixv(p.acc||0,sp/Math.max(dt,.001)/14,.2);p.ox=p.vx;p.oz=p.vz;
  p.sg=Math.max(0,(p.sg||0)-dt);p.cheer=Math.max(0,p.cheer-dt);p.sad=Math.max(0,p.sad-dt);const e=sv?(K_?{C:local(p,hold(p)),ttc:Math.max(0,TOSS-K_.t)*ts,kind:'drop'}:p.srvT>0?{C:local(p,hold(p)),ttc:p.srvT,kind:p.srvA&&p.srvA[0]}:null):expect(p);if(p===me&&p.hold&&e&&!e.commit&&!sv){e.hd=1;e.kind=p.hold.k}p._e=e;if(e)e.tb=tbOn(p,e);
  p.h.look=local(p,ball.p);p.h.g.position.set(p.x,p.y,p.z);
@@ -615,6 +615,7 @@ const tkOut=()=>{NW.cl=st.rally;wire({t:'tk',n:st.rally,i:pid(st.tk)});setRate()
 const snd1=(c,m)=>{if(c&&c.open)try{c.send(m)}catch(e){}},wire=m=>{if(NW.host&&NW.cs.length)for(const c of NW.cs)snd1(c,m);else snd1(NW.c,m)};
 NW.cs=[];NW.id=0;NW.own=[0,1,0,0];NW.L=[0,0,0,0];NW.nms=['','','',''];NW.lb=null;NW.re=new Set();
 const num=(v,a,b)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):0,vec=(a,l=20)=>Array.isArray(a)?V(num(a[0],-l,l),num(a[1],-l,l),num(a[2],-l,l)):V(0,1,0);
+const outHint=()=>{if(!+cfg.a||st.oh===st.rally||st.ph!=='rally'||st.last!==op||st.isServe||st.net||me.hold)return;const n=st.path.length-3;if(st.step<n/3*.3)return;st.oh=st.rally;if(Math.abs(st.path[n])>HW+.1||Math.abs(st.path[n+2])>HL+.1)chip('这球会出界，别接')};
 const lv=()=>LV[st.demo?1:NW.on?NW.d:st.nd!=null?st.nd:st.tour?-1:st.prac?0:cfg.d]||st.tour.L,li=()=>{const l=lv();return l.i!=null?l.i:LV.indexOf(l)},sty=()=>STY[st.demo?0:st.tour?st.tour.s:cfg.sty]||STY[0];
 // 体力：0~1，低于一半才开始影响
 /* 喘：跑动和发力会累，停下来慢慢缓。只影响画面和声音，不影响击球 */
@@ -707,7 +708,7 @@ const rstP=()=>{for(const p of P4){p.plan=p.est=null;p.side=0;p.bs=p.wd=null}me.
 /* 球还在翻滚的程度 0~1，随时间稳定下来 */
 const spinS=(at=st.step)=>st.spin?st.spin.s*Math.exp(-Math.max(0,at-st.spin.n)*DT/st.spin.tau):0;
 function launch(p,kind,tx,td,max,margin,c,q,v0){
- const v=v0||solve(kind,c,tx,-p.s*td,max,margin);ball.p.copy(c);ball.v.copy(v);st.v0=v.length();const of_=st.fx&&st.last!==TM(p)&&!st.isServe;st.fx=st.nfx?1:0;st.nfx=0;if(st.fx)smashFX(p,c,v);if(of_)wow(.55,.17);if(st.isServe&&!co())st.sx=p.x;st.last=TM(p);st.lp=p;st.step=0;st.rally++;if(MT)MT.lk={k:kind,hi:c.y>1.9};rallyWow();tp.length=0;st.cdn=0;st.cd=st.isServe?null:cordD(v,c);st.spin=st.nsp?{s:st.nsp,n:0,k:2.4*st.nsp,tau:.8}:null;st.nsp=0;
+ const v=v0||solve(kind,c,tx,-p.s*td,max,margin);ball.p.copy(c);ball.v.copy(v);st.v0=v.length();const of_=st.fx&&st.last!==TM(p)&&!st.isServe;st.fx=st.nfx?1:0;st.nfx=0;if(st.fx)smashFX(p,c,v);if(of_)wow(.55,.17);if(st.isServe)st.owe=st.er=0;else if(st.er&&st.er!==p.s){st.owe=st.er;st.er=0}if(st.isServe&&!co())st.sx=p.x;st.last=TM(p);st.lp=p;st.step=0;st.rally++;if(MT)MT.lk={k:kind,hi:c.y>1.9};rallyWow();tp.length=0;st.cdn=0;st.cd=st.isServe?null:cordD(v,c);st.spin=st.nsp?{s:st.nsp,n:0,k:2.4*st.nsp,tau:.8}:null;st.nsp=0;
  const a=c.clone(),b=v.clone();st.path=[];while(a.y>.03&&st.path.length<900){fly(a,b);st.path.push(a.x,a.y,a.z)}
  ring.position.x=a.x;ring.position.z=a.z;ring.visible=!st.demo&&p.s<0;if(st.dbl)shape(p,kind);
  if(st.dbl)st.rd=null;else if(p===me)remember();else{st.rd=null;if(p===op)guess()}rstP();me.inN=0;p.jl=p.jmp;p.jmp=0;p.h.strike(local(p,c),kind,st.isServe);NW.acc=NW.rest=0;if(nt()&&!isR(p)){const T_=Math.max(.2,st.path.length/3*DT*.75),g_=sgn();co()?setRate():NW.rate=T_/(T_+Math.min(.5,2*NW.lat*lv().ts));wire({t:'hit',...(co()?{i:pid(p),tk:st.tk?pid(st.tk):-1,ro:p.ro||0,fm:p.fm||0,sx:r3(g_*(st.sx||0)),fi:st.fine?1:0,gf:st.gift?1:0}:{}),c:mir(c),v:mir(v),k:kind,sv:st.isServe?1:0,x:r3(g_*p.x),z:r3(g_*p.z),cd:st.cd==null?-1:r3(st.cd),sp:st.spin?r3(st.spin.s):0,fx:st.fx})}p.hitC=c.clone();p.wind=0;p.sw=0;if(p.dive&&!st.demo)wow(.6,.16);for(const o of foes(p))if(Math.hypot(o.vx,o.vz)<2.2)o.h.split();A.hush(st.ten?2:1);return v.length()*3.6}
@@ -747,6 +748,8 @@ function grade(){const p=me,q=p.est,n=ideal(),ts=lv().ts;if(n==null)return{g:-1,
  const e=(st.step-n)*DT/ts+ht(),k=(st.prac?1.3:1)*(1-.35*fat(p))*(p.jmp?.85:1)*(st.v0>24&&!st.cdn?1.2:1)*(1-.3*spinS()),w=lv().w||WIN[Math.max(0,li())],a=Math.abs(e),gt=a<=w[0]*k?2:a<=w[1]*k?1:a<=w[2]*k?0:-1;
  const tq=Math.max(0,(q.n-st.step)*DT),rem=Math.max(0,Math.hypot(q.x-p.x,q.z-p.z)-tq*3.8),gp=rem<.45?2:rem<1.05?1:0;
  return{g:Math.min(gt,gp),gt,gp,th:-e,e}}
+/* 电脑失误的样子：杀球和放网多半下网，高远球多半打出底线或边线。出界的球如果被接了，这次失误留到他的下一拍（owe），输赢的比例才不变 */
+function errAI(p,kind,c,ax,max,td){if(st.owe!==p.s&&R()<(kind==='clear'?.85:kind==='smash'?.4:.14)){const wide=kind!=='clear'||R()<.35,v=solve(kind,c,wide?(R()<.5?-1:1)*(HW+.3+R()*.45):clamp(ax,-1,1)*1.8,-p.s*(wide?(kind==='drop'?2.2:5):7.05+R()*.55),max,.4),o=trace(v,c);if(o.nh>NET+.05&&o.z*p.s<0&&(Math.abs(o.x)>HW+.12||Math.abs(o.z)>HL+.12)){st.er=p.s;return['out',v]}}st.owe=0;return['net',netify(solve(kind,c,ax*2,-p.s*td,max,.1),c,kind==='smash')]}
 /* 用同一套物理先算一遍：过网高度和落点 */
 function trace(v,c){const a=c.clone(),b=v.clone();let nh=-1;for(let i=0;i<900&&a.y>.03;i++){const z=a.z;fly(a,b);if(nh<0&&z*a.z<=0)nh=a.y}return{nh,x:a.x,z:a.z}}
 const good=(v,c,s)=>{const o=trace(v,c);return o.nh>NET+.03&&Math.abs(o.x)<HW-.06&&Math.abs(o.z)<HL-.08&&o.z*s<-.4};
@@ -763,13 +766,13 @@ function hit(p,kind,ax,ay,q,dv){ // q: 0 勉强 1 一般 2 完美
  let bad='',why='',v0=null;const deep=c.z*p.s>3.9;
  if(dv){if(deep){bad='net';why='后场鱼跃，力量不够过网'}else{td=2.6+R()*1.9;if(R()<.12)bad='net'}}
  else if(miss||lq&&q===0&&R()>.92){bad=kind==='drop'&&R()<.75||R()<.5?'net':'out';why=g.gp<g.gt?'步伐没到位':'放'.slice(0,hd()?1:0)+(g.e<0?'早了 ':'晚了 ')+Math.abs(g.e).toFixed(2)+' 秒'}
- if(bad==='net')v0=netify(solve(kind,c,ax*2,-p.s*td,max,Math.max(mg,.1)),c,kind==='smash');
+ if(!human&&!dv&&p.plan&&p.plan.fail&&ball.p.z*p.s>0)[bad,v0]=errAI(p,kind,c,ax,max,td);else if(bad==='net')v0=netify(solve(kind,c,ax*2,-p.s*td,max,Math.max(mg,.1)),c,kind==='smash');
  else if(bad==='out'){const wide=R()<.4;v0=solve(kind==='drop'?'clear':kind,c,wide?(R()<.5?-1:1)*(HW+.36+R()*.5):ax*1.8,-p.s*(wide?5:7.15+R()*.6),max,.4)}
  else if(human||dv){for(let i=0;i<7;i++){const e=1-i/7,v=solve(kind,c,clamp(ax*AX()+gauss()*sig*e,-XL(),XL())*(i>4?.5:1),-p.s*clamp(td+gauss()*sig*e,1,6.35),max,Math.max(.08,mg)+i*.06);if(good(v,c,p.s)){v0=v;break}}if(!v0){for(const[t_,m_]of[[5.6,.5],[5,.7],[5.6,1],[4.5,1],[5,1.6],[4,1.6],[5,2.4],[3.5,2.4]]){v0=solve('clear',c,c.x*.3,-p.s*t_,60,m_);if(good(v0,c,p.s))break}}}
  if(p===me){st.gift=lq&&!bad&&q===0&&kind!=='smash';st.fine=lq&&!bad&&q===2&&ch>.8}else st.gift=st.fine=false;
  // 搓球：网前、点够高、时机准、拍子架满，轻切球头让球翻滚着过网
  const nr=kind==='drop'&&!hi&&tumOK(p,c)&&!bad&&!dv&&!wk;let sp=0;
- if(nr)sp=lq?(ch>.95&&q>0?(q===2?1:.55):0):p.plan&&p.plan.sp?.7+R()*.3:0;p.h.tb=sp>0||p.h.tb&&kind==='drop'&&tumOK(p,c);
+ if(nr)sp=lq?(ch>=.37&&q>0?(q===2?1:.55)*(.7+.3*ch):0):p.plan&&p.plan.sp?.7+R()*.3:0;p.h.tb=sp>0||p.h.tb&&kind==='drop'&&tumOK(p,c);
  if(sp){name='搓球';td=lq?td:1.15+R()*.35;mg=Math.min(mg,.07)}st.nsp=sp;
  // 贴网的球偶尔擦到网带。好球和普通球擦到也会滚过去，机会球和电脑的球可能掉回来
  {const pc=bad||dv||wk||kind==='clear'?0:kind==='drop'?(sp?.12:hi?.035:.06):hi?.035:.05;if(R()<pc){const d=lq&&q>0?R()*.6:R();v0=cordify(v0||solve(kind,c,clamp(ax*AX(),-XL(),XL()),-p.s*td,max,Math.max(.05,mg)),c,d)}}
@@ -871,13 +874,13 @@ function ai(p,dt){if(isR(p)){remote(p,dt);return}const L=lv(),Y=sty(),foe=other(
  let rt=L.react;if(p===op&&st.rd&&!st.isServe){const n=st.path.length-3,dx=st.path[n]-p.x,nz=st.path[n+2]>-3?1:-1,wr=st.rd.x*dx<-.5||st.rd.z*nz<0&&Math.abs(st.rd.z)>.45,ok=st.rd.x*dx>.2||st.rd.z*nz>.45;rt+=wr?.17:ok?-.04:0}
  if((st.step-(st.cdn||0))*DT<rt+(st.cdn?.05:0)){walk(p,p.x,p.z,0,dt);return}
  if(!p.plan){const e=st.path.length-3,ex=st.path[e],ez=st.path[e+2],out=Math.max(Math.abs(ex)-HW,Math.abs(ez)-(st.dbl&&st.isServe?5.94:HL));
-  p.plan=plan(p,L.sp,0)||{n:1e9,x:p.x,z:p.z};p.plan.leave=out>.1&&R()<L.judge;{const fn=st.fine&&p.s<0;p.plan.fail=R()<(L.miss+.12*fat(p)+(fn?.045:0))*Y.ms*(ball.v.length()>25?(fn?3.2:2):1)+(st.spin&&p.plan.n<1e8?spinS(p.plan.n)*.22:0)}
+  p.plan=plan(p,L.sp,0)||{n:1e9,x:p.x,z:p.z};p.plan.leave=out>.1&&R()<L.judge;{const fn=st.fine&&p.s<0;p.plan.fail=R()<(L.miss+.12*fat(p)+(fn?.045:0))*Y.ms*(ball.v.length()>25?(fn?3.2:2):1)+(st.spin&&p.plan.n<1e8?spinS(p.plan.n)*.13:0);if(st.owe===p.s)p.plan.fail=true;p.plan.wf=p.plan.fail&&st.owe!==p.s&&R()<(ball.v.length()>25?.5:.06)}
   const dep=p.plan.n<1e8?st.path[p.plan.n*3+2]*p.s:9,y=p.plan.y||1,r=R();{const ps=st.gift?Math.min(.95,.45+.4*L.aggr*Y.ag):Math.min(.85,(dep<4.8?.55:.25)*L.aggr*Y.ag),pm=Math.min(.6,.22*L.aggr*Y.ag);p.plan.kind=y>2.05?(r<ps?'smash':r<ps+(1-ps)*Y.pc?'clear':'drop'):dep<2.6?(r<Y.fr?'drop':'clear'):r<pm?'smash':r<pm+(1-pm)*Y.pc?'clear':'drop'};if(st.dbl)dblKind(p,p.plan,dep,y,L,Y);if(p.plan.zone==='bhr'&&p.plan.kind==='smash')p.plan.kind='clear';p.plan.jump=0;p.jmp=0;if(p.plan.kind==='smash'&&y>2.2&&p.plan.zone!=='bhr'&&p.plan.k>.05&&R()<L.aggr*.75*(1-fat(p))){const P=st.path;for(let n=st.step;n<p.plan.n;n++)if(P[n*3+1]<2.98&&P[n*3+1]>2.7&&P[n*3+2]*p.s>.8&&(n-st.step)*DT>.45&&Math.hypot(P[n*3]-p.plan.x,P[n*3+2]-p.plan.z)<.9){p.plan.jump=1;p.plan.n=n;p.plan.y=P[n*3+1];break}}}
  const q=p.plan;if(L.dive&&!q.leave&&!q.dv&&q.k<-.1&&q.y<1.6&&st.path[st.path.length-1]*p.s>.4){const left=(st.path.length/3-st.step)*DT;if(left<.5){q.dv=1;if(q.z*p.s<3.9&&p.en>.15&&R()<L.dive&&diveAt(p,R()*1.6-.8,0))return}}
  walk(p,q.x,q.z,pace(p,q,L.sp*Y.sp*(1-.3*fat(p))),dt);if(q.leave)return;
  if(p.jmp===1&&p.wind>0&&(q.n-st.step)*DT<=JT){p.jmp=2;p.vy=JV}
  if(st.step>=q.n-(q.jump?52:26)&&p.wind<=0&&p.h.fol<0&&st.step<=q.n+20){openShot(p,q);q.sp=R()<[.06,.4,.65][p!==me&&!st.demo?li():1]?1:0;p.wind=.4;p.sw=0;if(q.jump){p.jmp=1;p.wind=.65;spend(p,.03)}else if(q.zone==='fore'&&q.y>2&&p.y<=0&&R()<.8)p.vy=1.45;else if(q.zone==='head'&&q.y>2&&p.y<=0)p.vy=1.45}
- if(st.step>=q.n&&!q.fail){const c=ball.p,d=Math.hypot(c.x-p.x,c.z-p.z);if(d<1.2&&c.y>.15&&c.y<(p.jmp?3.1:2.7)&&c.z*p.s>.02){
+ if(st.step>=q.n&&!(q.fail&&q.wf)){const c=ball.p,d=Math.hypot(c.x-p.x,c.z-p.z);if(d<1.2&&c.y>.15&&c.y<(p.jmp?3.1:2.7)&&c.z*p.s>.02){
   const k=q.fake||(c.y<(st.dbl?1.64:2)&&q.kind==='smash'&&c.z*p.s<2.6?'clear':q.kind);st.fk=!!q.fake;
   const away=foe.x>0?-1:1;hit(p,k,q.dx!=null?q.dx:q.ax?q.ax*(.5+R()*.45):(R()<.4+.15*L.aggr?away:-away)*(.35+R()*.6),R()*.6-.3,1)}}}
 function input(){let x=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+stick.x,y=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+stick.y;const l=Math.hypot(x,y);return l>1?{x:x/l,y:y/l}:{x,y}}
@@ -900,7 +903,7 @@ function diveAt(p,ax,ay){if(p.dive||p.y>0||st.ph!=='rally'||st.last===TM(p))retu
 function diveStep(p,dt){const D=p.dive;D.t+=dt;const u=D.t-D.tc,v=u<0?D.v:D.v*.55*Math.exp(-u*5);p.vx=D.dx*v;p.vz=D.dz*v;
  if(u>=0&&!D.hit){D.hit=1;snd('st',.3,{x:p.x,far:p.s<0?.7:0,rv:.5,rate:.7,lp:900});const c=ball.p,d=Math.hypot(c.x-p.x,c.z-p.z);if(D.n&&st.ph==='rally'&&st.last!==TM(p)&&!st.net&&d<1.45&&c.y>.06&&c.y<1.6&&c.z*p.s>.02){hit(p,'clear',clamp((D.ax||(R()*1.2-.6))*.8+gauss()*.3,-1,1),-.55-R()*.9,0,1);if(p===me)st.saves=(st.saves||0)+1}}
  if(u>1.1){p.dive=null;p.lock=0}}
-function human(dt){const p=me,aim_=aimOn(),i=aim_?{x:0,y:0}:input();p.lock=Math.max(0,(p.lock||0)-dt);if(st.ph==='serve'){if(p.srvQ&&st.srv===p&&P4.every(here)&&!p.dive)toss(p,p.srvQ,i.x);return}
+function human(dt){if(!st.demo&&!st.prac)outHint();const p=me,aim_=aimOn(),i=aim_?{x:0,y:0}:input();p.lock=Math.max(0,(p.lock||0)-dt);if(st.ph==='serve'){if(p.srvQ&&st.srv===p&&P4.every(here)&&!p.dive)toss(p,p.srvQ,i.x);return}
  const SP=4.7*(1-.3*fat(p)),m=Math.hypot(i.x,i.y);
  if(p.y>.02&&p.jmp){const k=1-Math.exp(-dt*3);p.vx+=(i.x*2-p.vx)*k;p.vz+=(i.y*2-p.vz)*k}
  else if(m>.15){const k=1-Math.exp(-dt*9);p.vx+=(i.x*SP-p.vx)*k;p.vz+=(i.y*SP-p.vz)*k;p.plan=null}
@@ -967,7 +970,7 @@ function interval(dt){const go=(p,pts)=>{const q=pts[p.leg||0]||pts[pts.length-1
 const ac=(k,a='')=>hd()?`先<b>按住</b> <b>${k}</b> 架拍，外圈缩到<b>重合</b>时<b>放开</b>${a}`:`外圈缩到<b>重合</b>时按 <b>${k}</b>${a}`;
 const DR=[{n:'高远球',k:'J',d:'把球打到对方底线',t:()=>ac('J','，把球打到对方底线'),ok:e=>e.k==='clear',f:()=>['clear',R()*3-1.5,5.5+R()*.4]},
  {n:'原地杀球',k:'K',d:'站稳再扣',t:()=>ac('K','，原地扣杀'),ok:e=>e.k==='smash',f:()=>['clear',R()*2-1,4.3+R()*.8]},
- {n:'网前和吊球',k:'L',d:'轻轻放过网',t:()=>'跑到网前，'+ac('L','，把球轻轻放过网')+(hd()?'。内圈填满再放就是<b>搓球</b>，球会翻滚':''),ok:e=>e.k==='drop',f:()=>['drop',R()*3-1.5,1.6+R()*.4]},
+ {n:'网前和吊球',k:'L',d:'轻轻放过网',t:()=>'跑到网前，'+ac('L','，把球轻轻放过网')+(hd()?'。按住一下、时机准就是<b>搓球</b>，球会翻滚；快速点一下是普通放网':''),ok:e=>e.k==='drop',f:()=>['drop',R()*3-1.5,1.6+R()*.4]},
  {n:'六点步伐',k:'JKL',d:'网前、边线、后场共六个点',t:'网前、边线、后场的左右两边都会来球。看白圈跑位，用哪一种球都可以，打进界内就算成功',ok:()=>1,f:()=>{const q=R()*3|0,e=R()<.5?-1:1;return q===0?['clear',e*(1.2+R()*.7),5.6]:q===1?['drop',e*(1.1+R()*.7),1.6]:['smash',e*(1.7+R()*.4),4.6,30]}},
  {n:'接杀球',k:'J / L',d:'反应和防守',t:()=>'对方会杀球。'+(hd()?'来不及蓄力，<b>快速按一下就放开</b>也行：<b>J</b> 挑高，<b>L</b> 放网。圈重合时放开':ac('J / L')),ok:()=>1,f:()=>['smash',R()*2.6-1.3,4.4,40]},
  {n:'鱼跃救球',k:'I',d:'够不到的球扑出去救',t:'球太远、跑不到时，头上出现 <b>鱼跃</b> 就按 <b>I</b> 扑救（手机按“鱼跃”）。后场鱼跃力量不够，救不过网',ok:e=>e.dv,f:()=>['smash',st.side*(1.95+R()*.35),2.4+R()*.5,30],at:()=>[-st.side*1.15,3.3]},
