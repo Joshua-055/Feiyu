@@ -127,6 +127,7 @@ fieldset{border:0;margin:16px 0 0;padding:0;display:flex;gap:6px}
 legend{font-size:14px;color:var(--dim);padding:0 0 5px}
 fieldset button{flex:1;background:#1a4650;border-radius:8px;font-size:15px}
 fieldset button[aria-pressed=true]{background:#f3faf6;color:#10272c;font-weight:600}
+#vol{margin-top:8px;display:grid}#vol.off{opacity:.45}#vol label{display:grid;grid-template-columns:6.8em 1fr 2.2em;gap:12px;align-items:center;min-height:44px;font-size:15px}#vol input{width:100%;height:44px;margin:0;accent-color:var(--me);cursor:pointer;touch-action:pan-y}#vol output{text-align:right;font-variant-numeric:tabular-nums;color:var(--dim)}
 #go{width:100%;margin-top:20px;background:var(--me);color:#10272c;font-size:19px;font-weight:700;border-radius:8px;min-height:54px}
 #quit{width:100%;margin-top:8px;background:none;text-decoration:underline}
 #how{font-size:14px}#menu #fdt{font-size:14px;margin:6px 0 0}
@@ -164,6 +165,7 @@ summary{margin-top:14px;min-height:36px;cursor:pointer;color:var(--dim);font-siz
  <div id="os" hidden>
  <fieldset id="fw"><legend>视角（比赛中按 C 切换）</legend><button data-v="0">转播</button><button data-v="1">第一人称</button></fieldset>
  <fieldset id="fsd"><legend>声音</legend><button data-v="1">开</button><button data-v="0">关</button></fieldset>
+ <div id="vol"><label><span>总音量</span><input type="range" id="va" min="0" max="100" step="5"><output></output></label><label><span>观众</span><input type="range" id="vc" min="0" max="100" step="5"><output></output></label><label><span>击球和脚步</span><input type="range" id="vs" min="0" max="100" step="5"><output></output></label><label><span>裁判语音</span><input type="range" id="vu" min="0" max="100" step="5"><output></output></label></div>
  <fieldset id="fv"><legend>裁判语音</legend><button data-v="0">中文</button><button data-v="1">English</button><button data-v="2">关</button></fieldset>
  <fieldset id="fa"><legend>辅助走位：不按方向键时，球员自动跑向落点</legend><button data-v="1">开</button><button data-v="0">关</button></fieldset>
  <fieldset id="fx"><legend>击球操作</legend><button data-v="1">按住再放开</button><button data-v="0">按一下</button></fieldset>
@@ -190,20 +192,20 @@ summary{margin-top:14px;min-height:36px;cursor:pointer;color:var(--dim);font-siz
  <p id="gt">左边摇杆移动，右边按钮击球。横着拿手机看得更清楚。</p></aside></main>
 
 <script src="three.min.js"></script><script src="peerjs.min.js"></script>
-<script src="mpack.js?v=53"></script><script src="human.js?v=53"></script><script src="sound.js?v=53"></script>
+<script src="mpack.js?v=54"></script><script src="human.js?v=54"></script><script src="sound.js?v=54"></script>
 <script>
 (async()=>{
 const $=i=>document.getElementById(i),T=window.THREE;
 if(!T){LDR.fail('球场没有准备好，请检查网络后再试。');throw new Error('three missing')}
-let HM;const FO_=MPACK.bytes('fold.bin?v=53').then(MPACK.infl).catch(()=>null);const MSZ=572e3;
-try{const on=n=>LDR.go(.08+.74*Math.min(1,n/MSZ),n>MSZ*.67?'裁判和观众入场':n>MSZ*.25?'球员入场':'');const H_=await MPACK.load('model.bin?v=53',on);
+let HM;const FO_=MPACK.bytes('fold.bin?v=54').then(MPACK.infl).catch(()=>null);const MSZ=572e3;
+try{const on=n=>LDR.go(.08+.74*Math.min(1,n/MSZ),n>MSZ*.67?'裁判和观众入场':n>MSZ*.25?'球员入场':'');const H_=await MPACK.load('model.bin?v=54',on);
  LDR.go(.86,'比赛马上开始');await new Promise(y=>setTimeout(y,30));HM=Human(H_,await FO_.then(f=>f&&MPACK.folds(f,H_)).catch(()=>null),matchMedia('(pointer:coarse)').matches?0:1);LDR.go(.92);await new Promise(y=>setTimeout(y,40))}catch(e){LDR.fail('球员没有到齐，请检查网络后再试。');throw e}
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const R=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const gauss=()=>(R()+R()+R()+R()-2)*.87;
 
 /* ---------- 设置 ---------- */
-let cfg={db:0,fp:0,vo:0,bo:3,nb:3,beep:0,ctl:1,hn:0,nd:1,nn:'',d:0,p:11,a:1,m:0,cup:0,snd:1,c:1,rp:1,sty:0,q:matchMedia('(pointer:coarse)').matches?2:3};
+let cfg={db:0,fp:0,vo:0,bo:3,nb:3,beep:0,ctl:1,hn:0,nd:1,nn:'',d:0,p:11,a:1,m:0,cup:0,snd:1,va:100,vc:60,vs:100,vu:100,c:1,rp:1,sty:0,q:matchMedia('(pointer:coarse)').matches?2:3};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('feiyu')||'{}'))}catch(e){}
 const LG_TO='en';
 const STY=[{n:'均衡型',ag:1,pc:.67,fr:.42,bz:3.7,sp:1,ms:1},{n:'进攻型',ag:1.7,pc:.5,fr:.35,bz:3.4,sp:1.02,ms:1.15},{n:'防守型',ag:.35,pc:.86,fr:.22,bz:4.2,sp:1.08,ms:.6},{n:'网前型',ag:.8,pc:.32,fr:.68,bz:3.1,sp:1.03,ms:1}];
@@ -384,7 +386,7 @@ const ribbonT=(k,c)=>{if(!ribG||k===ribK)return;ribK=k;const g=ribG,w=g.canvas.w
  for(let r=0;r<TOP;r++){const y=Y(r);add(box(r<8?30:44,y,RW),st1,0,y/2,-10.6-r*RW);add(box(30,.03,.05),edge,0,y,-10.6-r*RW+RW/2);for(const q of[-1,1]){add(box(RW,y,19.5),st1,q*(7.6+r*RW),y/2,-.8);add(box(.05,.03,19.5),edge,q*(7.6+r*RW-RW/2),y,-.8)}}
  const led=new T.MeshBasicMaterial({color:'#6b5a40'});for(let r=0;r<ROW;r++){for(const x of[-5.2,0,5.2])add(box(.5,.025,.03),led,x,Y(r)-.06,-10.6-r*RW+RW/2+.01);for(const q of[-1,1])for(const z of[-4.4,2.2])add(box(.03,.025,.5),led,q*(7.6+r*RW-RW/2-.01),Y(r)-.06,z)}
  // 座椅
- const o=new T.Object3D(),tx=new T.TextureLoader().load('crowd.webp?v=53',undefined,undefined,()=>{let n=0;const go=()=>setTimeout(()=>{const m=new Image();m.onload=()=>{tx.image=m;tx.needsUpdate=true};m.onerror=()=>{if(++n<5)go()};m.src='crowd.webp?v=53&r='+n},700*2**n);go()});tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;CU.uM.value=tx;LDR.tx=tx;let crowdM;
+ const o=new T.Object3D(),tx=new T.TextureLoader().load('crowd.webp?v=54',undefined,undefined,()=>{let n=0;const go=()=>setTimeout(()=>{const m=new Image();m.onload=()=>{tx.image=m;tx.needsUpdate=true};m.onerror=()=>{if(++n<5)go()};m.src='crowd.webp?v=54&r='+n},700*2**n);go()});tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;CU.uM.value=tx;LDR.tx=tx;let crowdM;
  const mk=(seats,par,nz)=>{const sb=new T.InstancedMesh(box(.46,.46,.05),lam('#5a0f1a'),seats.length),ss=new T.InstancedMesh(box(.46,.05,.4),lam('#420a13'),seats.length);seats.forEach(([x,r,q,z],i)=>{const y=Y(r),a=q?-q*Math.PI/2:0;o.rotation.set(0,a,0);o.position.set(x+(q?q*.3:0),y+.66,z-(q?0:.3)*nz);o.updateMatrix();sb.setMatrixAt(i,o.matrix);o.position.set(x+(q?q*.1:0),y+.42,z-(q?0:.1)*nz);o.updateMatrix();ss.setMatrixAt(i,o.matrix)});par.add(sb,ss);
  // 观众
  const P=seats.filter(()=>R()<.9),g=new T.InstancedBufferGeometry(),pl=new T.PlaneGeometry(1.2,1.5);g.index=pl.index;g.setAttribute('position',pl.attributes.position);g.setAttribute('uv',pl.attributes.uv);
@@ -497,7 +499,7 @@ function crowdLive(dt){if(st.demo||st.prac||!st.ten)return;const sv=st.ph==='ser
 const VC={},vOf=en=>{const s=speechSynthesis;if(VC[en])return VC[en];const L=s.getVoices(),pk=(...q)=>{for(const f of q){const v=L.find(f);if(v)return v}};return VC[en]=en?pk(v=>/^en/i.test(v.lang)&&/natural|neural|online/i.test(v.name),v=>/^en[-_](GB|SG|MY|AU)/i.test(v.lang),v=>/^en/i.test(v.lang)):pk(v=>/^zh/i.test(v.lang)&&/natural|neural|online/i.test(v.name),v=>/^zh(-|_)(CN|Hans|MY|SG)/i.test(v.lang),v=>/^zh/i.test(v.lang))};
 try{speechSynthesis.onvoiceschanged=()=>{VC[0]=VC[1]=null}}catch(e){}
 const NW_=['love','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty','twenty-one','twenty-two','twenty-three','twenty-four','twenty-five','twenty-six','twenty-seven','twenty-eight','twenty-nine','thirty'],enS=(a,b)=>a===b?NW_[a]+' all':NW_[a]+' '+NW_[b],enG=n=>n===3?'final game':['','first','second'][n]+' game';
-const speak=(zh,en)=>{const e=+cfg.vo===1&&en?1:0,t=e?en:zh;if(!st.demo)ump.talk=.5+(e?t.length*.065:t.length*.17);if(!cfg.snd||st.demo||+cfg.vo===2)return;try{const s=window.speechSynthesis;if(!s)return;const v=vOf(e);s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=e?'en-GB':'zh-CN';if(v){u.voice=v;u.lang=v.lang}u.rate=e?.95:.98;u.pitch=.9;u.volume=.95;s.speak(u)}catch(e){}};
+const speak=(zh,en)=>{const e=+cfg.vo===1&&en?1:0,t=e?en:zh;if(!st.demo)ump.talk=.5+(e?t.length*.065:t.length*.17);if(!cfg.snd||st.demo||+cfg.vo===2)return;try{const s=window.speechSynthesis;if(!s)return;const v=vOf(e);s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=e?'en-GB':'zh-CN';if(v){u.voice=v;u.lang=v.lang}u.rate=e?.95:.98;u.pitch=.9;u.volume=.95*cfg.va*cfg.vu/1e4;s.speak(u)}catch(e){}};
 const cap1=t=>t[0].toUpperCase()+t.slice(1);
 /* 得分：司线员先打手势，裁判再伸手示意发球方、报分、记分 */
 function referee(w,changed,x,z,ok){const side=(w===me)!==!!st.flip?'right':'left';ump.act([['rest',.5],[side,1.35],['write',1.5]]);
@@ -1198,7 +1200,12 @@ addEventListener('pagehide',()=>{if(NW.on)wire({t:'bye'})});
 /* ---------- 菜单 ---------- */
 function pick(id,k){const bs=[...$(id).querySelectorAll('button')],r=()=>bs.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===+cfg[k]));bs.forEach(b=>b.onclick=()=>{cfg[k]=+b.dataset.v;save();r()});r()}
 function modeUI(){const c=+cfg.m===1;$('fd').hidden=$('fs').hidden=$('fdt').hidden=c;$('fdt').textContent=['速度慢，常失误，不会针对你。','会看你的站位，往空档打。','会记住你常打哪里、提早移动，还会假动作。多变线才骗得到。'][+cfg.d]||'';$('cup').hidden=!c;if(c&&st.demo&&SC==='cup')caUI()}
-cfg.np=cfg.np||11;cfg.nm=cfg.nm||0;if(cfg.nc==null)cfg.nc=1;const nmUI=()=>{const c=+cfg.nm>0;$('fnc').hidden=!c;$('fnd').hidden=c;$('ncl').textContent=+cfg.nm===2?'球速，和补位电脑的难度':'电脑对手的难度'};pick('fnm','nm');pick('fnc','nc');$('fnm').addEventListener('click',nmUI);nmUI();pick('fnd','nd');pick('fnp','np');pick('fnb','nb');pick('fm','m');$('fm').addEventListener('click',modeUI);pick('f2','db');pick('fd','d');$('fd').addEventListener('click',modeUI);pick('fp','p');pick('fb','bo');pick('fw','fp');$('fw').addEventListener('click',vUI);vUI();$('vw').onclick=()=>{viewT();$('vw').blur()};pick('fv','vo');$('fv').addEventListener('click',()=>{audio();if(+cfg.vo===2)return;const d=st.demo;st.demo=false;speak('换发球，五比三','Service over, five three');st.demo=d});pick('fa','a');pick('fs','sty');pick('fc','c');pick('fx','ctl');pick('fg','beep');const ctlUI=()=>{$('how').innerHTML=(k=>hd()?`对手打过来时<b>按住</b>${k}，外圈缩到白圈就<b>放开</b>。`:`外圈缩到白圈的那一刻，按${k}。`)(coarse?'击球按钮':' J / K / L ')+`<br>青色是好球，黄色普通，红色会给对手机会。<br>${hd()?`按住时${coarse?'推摇杆':'用方向键'}选落点。`:'击球瞬间按着方向选落点。'}`;$('kh').textContent=hd()?'按住瞄准，放开击球：':''};$('fx').addEventListener('click',ctlUI);ctlUI();pick('fsd','snd');$('fsd').addEventListener('click',()=>{audio();A.mute(!cfg.snd);$('snd').innerHTML='声音<i>：</i>'+(cfg.snd?'开':'关')});pick('fr','rp');pick('fq','q');$('fq').addEventListener('click',()=>{cfg.qm=1;save();quality()});
+cfg.np=cfg.np||11;cfg.nm=cfg.nm||0;if(cfg.nc==null)cfg.nc=1;const nmUI=()=>{const c=+cfg.nm>0;$('fnc').hidden=!c;$('fnd').hidden=c;$('ncl').textContent=+cfg.nm===2?'球速，和补位电脑的难度':'电脑对手的难度'};pick('fnm','nm');pick('fnc','nc');$('fnm').addEventListener('click',nmUI);nmUI();pick('fnd','nd');pick('fnp','np');pick('fnb','nb');pick('fm','m');$('fm').addEventListener('click',modeUI);pick('f2','db');pick('fd','d');$('fd').addEventListener('click',modeUI);pick('fp','p');pick('fb','bo');pick('fw','fp');$('fw').addEventListener('click',vUI);vUI();$('vw').onclick=()=>{viewT();$('vw').blur()};pick('fv','vo');$('fv').addEventListener('click',()=>{audio();if(+cfg.vo===2)return;const d=st.demo;st.demo=false;speak('换发球，五比三','Service over, five three');st.demo=d});pick('fa','a');pick('fs','sty');pick('fc','c');pick('fx','ctl');pick('fg','beep');const ctlUI=()=>{$('how').innerHTML=(k=>hd()?`对手打过来时<b>按住</b>${k}，外圈缩到白圈就<b>放开</b>。`:`外圈缩到白圈的那一刻，按${k}。`)(coarse?'击球按钮':' J / K / L ')+`<br>青色是好球，黄色普通，红色会给对手机会。<br>${hd()?`按住时${coarse?'推摇杆':'用方向键'}选落点。`:'击球瞬间按着方向选落点。'}`;$('kh').textContent=hd()?'按住瞄准，放开击球：':''};$('fx').addEventListener('click',ctlUI);ctlUI();pick('fsd','snd');$('fsd').addEventListener('click',()=>{audio();A.mute(!cfg.snd);$('snd').innerHTML='声音<i>：</i>'+(cfg.snd?'开':'关')});{/* 音量滑杆：拉的时候马上变，放手时播一小段试听 */
+ const ids=['va','vc','vs','vu'],vol=()=>A.vol({m:cfg.va/100,c:cfg.vc/100,s:cfg.vs/100});let zt=0;const on_=()=>$('vol').classList.toggle('off',!cfg.snd);
+ for(const i of ids){const e=$(i),o=e.nextElementSibling,ui=()=>{o.textContent=e.value;e.setAttribute('aria-valuetext',e.value+'%')};cfg[i]=clamp(Math.round(+cfg[i]),0,100)||0;e.value=cfg[i];ui();
+  e.addEventListener('input',()=>{cfg[i]=+e.value;ui();if(!cfg.snd){cfg.snd=1;$('fsd').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===1));$('snd').innerHTML='声音<i>：</i>开';A.mute(false);on_()}audio();A.pause(false);vol();clearTimeout(zt);zt=setTimeout(()=>st.paused&&A.pause(true),2600)});
+  e.addEventListener('change',()=>{save();if(i==='vu'){const d=st.demo;st.demo=false;speak('十一比九','Eleven, nine');st.demo=d}else if(i==='vc')A.play('cl',.24,{rv:.8});else{A.play('h2',.75,{rv:.5});A.play('st',.07,{rv:.35,at:.35,lp:2400})}})}
+ vol();on_();$('fsd').addEventListener('click',on_);$('snd').addEventListener('click',()=>setTimeout(on_))}pick('fr','rp');pick('fq','q');$('fq').addEventListener('click',()=>{cfg.qm=1;save();quality()});
 const play=on=>{$('msg').style.visibility='';$('menu').hidden=on;$('hud').hidden=$('keys').hidden=$('touch').hidden=!on;$('en').hidden=!on||!st.tour};
 function menu(t,p,go,o={}){$('mt').textContent=t;$('mp').textContent=p;$('go').textContent=go;prevSC=null;$('en').hidden=true;$('menu').hidden=false;$('touch').hidden=true;if(!o.quit)modeUI();scr(o.stats?'fin':o.quit?'pause':'home',t,p);if(o.stats){$('stats').hidden=false;if(o.quit){$('quit').hidden=false;$('fin').hidden=true}$('go').textContent=go}$('msg').style.visibility='hidden';$(SC==='home'?(cfg.hn?'hs':'ht'):'go').focus({preventScroll:true})}
 /* 菜单分成几页：首页只问“要做什么”，细节放到里面 */
