@@ -210,13 +210,13 @@ summary{margin-top:14px;min-height:36px;cursor:pointer;color:var(--dim);font-siz
  <p id="gt">Left stick to move, right buttons to hit. Turn your phone sideways for a better view.</p></aside></main>
 
 <script src="three.min.js"></script><script src="peerjs.min.js"></script>
-<script src="mpack.js?v=57"></script><script src="human.js?v=57"></script><script src="sound.js?v=57"></script>
+<script src="mpack.js?v=58"></script><script src="human.js?v=58"></script><script src="sound.js?v=58"></script>
 <script>
 (async()=>{
 const $=i=>document.getElementById(i),T=window.THREE;
 if(!T){LDR.fail("The court did not load. Check your connection and try again.");throw new Error('three missing')}
-let HM;const FO_=MPACK.bytes('fold.bin?v=57').then(MPACK.infl).catch(()=>null);const MSZ=572e3;
-try{const on=n=>LDR.go(.08+.74*Math.min(1,n/MSZ),n>MSZ*.67?"Umpire and crowd arriving":n>MSZ*.25?"Players walking on":'');const H_=await MPACK.load('model.bin?v=57',on);
+let HM;const FO_=MPACK.bytes('fold.bin?v=58').then(MPACK.infl).catch(()=>null);const MSZ=572e3;
+try{const on=n=>LDR.go(.08+.74*Math.min(1,n/MSZ),n>MSZ*.67?"Umpire and crowd arriving":n>MSZ*.25?"Players walking on":'');const H_=await MPACK.load('model.bin?v=58',on);
  LDR.go(.86,"Match starting soon");await new Promise(y=>setTimeout(y,30));HM=Human(H_,await FO_.then(f=>f&&MPACK.folds(f,H_)).catch(()=>null),matchMedia('(pointer:coarse)').matches?0:1);LDR.go(.92);await new Promise(y=>setTimeout(y,40))}catch(e){LDR.fail("The players did not load. Check your connection and try again.");throw e}
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const R=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
@@ -405,7 +405,7 @@ const ribbonT=(k,c)=>{if(!ribG||k===ribK)return;ribK=k;const g=ribG,w=g.canvas.w
  for(let r=0;r<TOP;r++){const y=Y(r);add(box(r<8?30:44,y,RW),st1,0,y/2,-10.6-r*RW);add(box(30,.03,.05),edge,0,y,-10.6-r*RW+RW/2);for(const q of[-1,1]){add(box(RW,y,19.5),st1,q*(7.6+r*RW),y/2,-.8);add(box(.05,.03,19.5),edge,q*(7.6+r*RW-RW/2),y,-.8)}}
  const led=new T.MeshBasicMaterial({color:'#6b5a40'});for(let r=0;r<ROW;r++){for(const x of[-5.2,0,5.2])add(box(.5,.025,.03),led,x,Y(r)-.06,-10.6-r*RW+RW/2+.01);for(const q of[-1,1])for(const z of[-4.4,2.2])add(box(.03,.025,.5),led,q*(7.6+r*RW-RW/2-.01),Y(r)-.06,z)}
  // 座椅
- const o=new T.Object3D(),tx=new T.TextureLoader().load('crowd.webp?v=57',undefined,undefined,()=>{let n=0;const go=()=>setTimeout(()=>{const m=new Image();m.onload=()=>{tx.image=m;tx.needsUpdate=true};m.onerror=()=>{if(++n<5)go()};m.src='crowd.webp?v=57&r='+n},700*2**n);go()});tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;CU.uM.value=tx;LDR.tx=tx;let crowdM;
+ const o=new T.Object3D(),tx=new T.TextureLoader().load('crowd.webp?v=58',undefined,undefined,()=>{let n=0;const go=()=>setTimeout(()=>{const m=new Image();m.onload=()=>{tx.image=m;tx.needsUpdate=true};m.onerror=()=>{if(++n<5)go()};m.src='crowd.webp?v=58&r='+n},700*2**n);go()});tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;CU.uM.value=tx;LDR.tx=tx;let crowdM;
  const mk=(seats,par,nz)=>{const sb=new T.InstancedMesh(box(.46,.46,.05),lam('#5a0f1a'),seats.length),ss=new T.InstancedMesh(box(.46,.05,.4),lam('#420a13'),seats.length);seats.forEach(([x,r,q,z],i)=>{const y=Y(r),a=q?-q*Math.PI/2:0;o.rotation.set(0,a,0);o.position.set(x+(q?q*.3:0),y+.66,z-(q?0:.3)*nz);o.updateMatrix();sb.setMatrixAt(i,o.matrix);o.position.set(x+(q?q*.1:0),y+.42,z-(q?0:.1)*nz);o.updateMatrix();ss.setMatrixAt(i,o.matrix)});par.add(sb,ss);
  // 观众
  const P=seats.filter(()=>R()<.9),g=new T.InstancedBufferGeometry(),pl=new T.PlaneGeometry(1.2,1.5);g.index=pl.index;g.setAttribute('position',pl.attributes.position);g.setAttribute('uv',pl.attributes.uv);

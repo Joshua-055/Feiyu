@@ -322,10 +322,10 @@ transformed+=uSw*cw+objectNormal*cw*length(uSw)*(${FO?'.07':'.22'}*sin(position.
    set('fa1'+s,e,qf.clone().multiply(Q().setFromAxisAngle(a.fa,tw*.2)));set('fa2'+s,via(e,qf,'fa1'+s,'fa2'+s),qf.clone().multiply(Q().setFromAxisAngle(a.fa,tw*.65)));set('hand'+s,w,a.qh);
    if(s==='R'){const gr=V().copy(a.gc).applyQuaternion(a.qh).add(w);rk.position.copy(gr);const ez=V(0,0,1).applyQuaternion(qC);if(!a.rz)a.rz=ez;const z=a.rz.clone().addScaledVector(r,-a.rz.dot(r)).normalize();const ezp=ez.addScaledVector(r,-ez.dot(r));if(ezp.length()>.35){ezp.normalize();if(ezp.dot(z)<0)ezp.negate();z.lerp(ezp,.25).normalize()}a.rz=z.clone();if(o.nw>.001){const n=V(0,Math.cos(o.na),-Math.sin(o.na));n.addScaledVector(r,-n.dot(r)).normalize();if(o.nw<.06||!o.ns)o.ns=n.dot(z)<0?-1:1;n.multiplyScalar(o.ns);let an=Math.acos(clamp(z.dot(n),-1,1));const x=V().crossVectors(z,n);const sg2=Math.sign(x.dot(r))||1;z.applyAxisAngle(r,sg2*an*o.nw)}rk.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V().crossVectors(r,z),r,z));rk.rotateY(Math.PI/2*o.flat);o.head.copy(r).multiplyScalar(o.L).add(gr)}}
   // 腿和脚
-  for(const s of'RL'){const a=A[s],f=foot[s],h=pel.clone().add(hip[s]),qy=ypr(f.yaw,0,0);let he=f.pit||0,an;const at=()=>{const qf=qy.clone().multiply(Q().setFromAxisAngle(V(1,0,0),-he));if(he<=0)return[ft[s].clone(),qf];const bp=a.ball.clone().applyQuaternion(qy).add(ft[s]);return[bp.sub(a.ball.clone().applyQuaternion(qf)),qf]};
-   let[q,qf]=at();for(let i=0;i<(o.wg&&he<=0?0:11)&&q.distanceTo(h)>(a.t1+a.t2)*.985;i++){he=Math.max(0,he)+.13;[q,qf]=at()}
+  for(const s of'RL'){const a=A[s],f=foot[s],h=pel.clone().add(hip[s]),qy=ypr(f.yaw,0,0);let he=f.pit||0,an;const at=()=>{const qf=qy.clone().multiply(Q().setFromAxisAngle(V(1,0,0),-he));if(he<=0)return[ft[s].clone().add(V(0,Math.max(0,.065*Math.sin(-he)-.07*(1-Math.cos(he))),0)),qf];const bp=a.ball.clone().applyQuaternion(qy).add(ft[s]);return[bp.sub(a.ball.clone().applyQuaternion(qf)),qf]};
+   let[q,qf]=at();for(let i=0;i<(o.wg&&he<=0?0:11)&&he<.88&&q.distanceTo(h)>(a.t1+a.t2)*.985;i++){he=Math.min(.88,Math.max(0,he)+.13);[q,qf]=at()}{const rc=(a.t1+a.t2)*.985,dq=q.distanceTo(h);if(dq>rc&&!f.air){q.sub(h).multiplyScalar(rc/dq).add(h);if(dq>rc+.015)f.rf=1}}
    const pole=V(0,.12,-1).applyQuaternion(slerp(qP,qy,.6)).add(V(s==='R'?.14:-.14,0,0));const[k,q2,n]=ik(h,q,a.t1,a.t2,pole,KN),u=sub(k,h).normalize(),qt=aim(a.th0,FW,u,n),sw=Q().setFromUnitVectors(a.th0.clone().normalize().applyQuaternion(qP),u).multiply(qP);
-   set('th1'+s,h,slerp(sw,qt,.5));set('th2'+s,via(h,qt,'th1'+s,'th2'+s),qt);set('sh1'+s,k,aim(a.sh0,FW,sub(q2,k),n));set('foot'+s,q2,qf);set('toe'+s,via(q2,qf,'foot'+s,'toe'+s),he>0?slerp(qf,qy,.85):qf)}
+   set('th1'+s,h,slerp(sw,qt,.5));set('th2'+s,via(h,qt,'th1'+s,'th2'+s),qt);set('sh1'+s,k,aim(a.sh0,FW,sub(q2,k),n));set('foot'+s,q2,qf);set('toe'+s,via(q2,qf,'foot'+s,'toe'+s),he>0?slerp(qf,qy,Math.min(.85,.52/he)):qf)}
  };
  o.flat=0;
  const av={h:V(),r:V(),l:V()},P_=n=>B[n].position,capD=(p1,q1,p2,q2)=>{const d1=sub(q1,p1),d2=sub(q2,p2),r_=sub(p1,p2),a=d1.dot(d1)||1e-6,e=d2.dot(d2)||1e-6,f=d2.dot(r_),c=d1.dot(r_),b=d1.dot(d2),dn=a*e-b*b;let s=dn>1e-7?clamp((b*f-c*e)/dn,0,1):0,t=clamp((b*s+f)/e,0,1);s=clamp((b*t-c)/a,0,1);const x=d1.multiplyScalar(s).add(p1),y=d2.multiplyScalar(t).add(p2);return{s,n:x.sub(y)}};
@@ -457,6 +457,12 @@ transformed+=uSw*cw+objectNormal*cw*length(uSw)*(${FO?'.07':'.22'}*sin(position.
   const want=(i)=>{const[a,b]=rot(spl>.3?PZ.split[i]:cur[i],cur[i+1]);return[st.x+a,st.z+b]};
   if(o.init&&!air&&Math.hypot(foot.R.x-st.x,foot.R.z-st.z)>1.6)o.init=false;
   if(!o.init){o.init=true;for(const[s,i]of F){[foot[s].x,foot[s].z]=want(i);foot[s].yaw=cur[i+2]+o.wy}}
+  // 两只脚至少隔开 .24（鞋长约 .27）：跨步途中和落地都不能踩到另一只脚，起点不动
+  // 右脚要在左脚右边（照骨盆朝向）至少 .12，免得两条小腿交叉成 X 互相穿过
+  const lat=(s,x,z,g,w)=>{const c=Math.cos(cur[3]+o.wy),n=-Math.sin(cur[3]+o.wy),sg=s==='R'?1:-1,l=((x-g.x)*c+(z-g.z)*n)*sg;if(l>=.12)return[x,z];const k=(.12-l)*w*sg;return[x+c*k,z+n*k]};
+  const sep=(s,x,z,f)=>{const g=foot[s==='R'?'L':'R'],w=Math.min(1,f.u*2.5);let dx=x-g.x,dz=z-g.z,dd=Math.hypot(dx,dz);const Rr=.24;if(w<=0)return[x,z];if(dd>=Rr)return lat(s,x,z,g,w);
+   if(dd<.03){dx=f.sx-g.x;dz=f.sz-g.z;dd=Math.hypot(dx,dz);if(dd<.03){const c=Math.cos(cur[3]+o.wy),n=-Math.sin(cur[3]+o.wy);dx=s==='R'?c:-c;dz=s==='R'?n:-n;dd=1}}
+   const k=(Rr-Math.hypot(x-g.x,z-g.z))*w/dd;x+=dx*k;z+=dz*k;return lat(s,x,z,g,w)};
   // 节拍式步法：并步 = 前脚大步跨出 → 后脚跟上并拢（微腾空）→ 再跨；交叉步/小跑 = 左右脚轮流越过
   const dir=sp>.15?[st.vx/sp,st.vz/sp]:[0,0],ph=Math.atan2(-st.vx,-st.vz),dist=st.dist||0,zone=st.zone,
    front=zone==='front'&&st.ttc!=null,side=zone==='side'&&st.ttc!=null,lunge=(front||side)&&st.C&&st.C.y<(st.db?1.3:side?1.5:1.85)*hs,plant=(zone==='fore'||zone==='head')&&st.ttc!=null&&st.ttc<.3||o.fol>=0&&o.fol<.2,moving=sp>(o.mv?.45:.75)&&!plant;
@@ -484,13 +490,14 @@ transformed+=uSw*cw+objectNormal*cw*length(uSw)*(${FO?'.07':'.22'}*sin(position.
    if(f.fall===2){f.fall=0;f.sx=f.x;f.sz=f.z;f.u=.45;f.d=.2;f.h=.12;f.lunge=0;f.pit=.4}
    else if(f.fall){f.fall=0;f.y=0;f.pit=.35;o.cush=.3;o.step&&o.step(1)}
    if(hopY>0){const[x,z]=want(i),q=1-Math.exp(-dt*22),dr=sp>.2?.2:0;f.x+=(x+dir[0]*dr-f.x)*q;f.z+=(z+dir[1]*dr-f.z)*q;f.y=hopY;f.pit=.35;f.yaw+=(cur[i+2]-f.yaw)*q;f.u=1;f.hopd=1;continue}if(f.hopd){f.hopd=0;f.y=0;o.step&&o.step(.5)}
-   if(f.u<1){f.u=Math.min(1,f.u+dt/f.d);const rem=(1-f.u)*f.d,[tx,tz]=land(s,i,rem),e=f.u*f.u*(3-2*f.u),nx=mix(f.sx,tx,e),nz=mix(f.sz,tz,e),mv=Math.hypot(nx-f.x,nz-f.z),cap=.17*dt*60;
+   if(f.u<1){f.u=Math.min(1,f.u+dt/f.d);const rem=(1-f.u)*f.d,[tx,tz]=land(s,i,rem),e=f.u*f.u*(3-2*f.u),[nx,nz]=sep(s,mix(f.sx,tx,e),mix(f.sz,tz,e),f),mv=Math.hypot(nx-f.x,nz-f.z),cap=.17*dt*60;
      f.x+=(nx-f.x)*Math.min(1,cap/(mv||1));f.z+=(nz-f.z)*Math.min(1,cap/(mv||1));
      f.y=Math.sin(f.u*Math.PI)*f.h;const bend=clamp(sp/3,0,1);f.pit=f.lunge?(f.u<.4?.4*Math.sin(f.u/.4*Math.PI):-.55*Math.sin(Math.min(1,(f.u-.4)/.45)*Math.PI/2)):f.u<.45?.8*bend*Math.sin(f.u/.45*Math.PI):(dir[1]<-.3?-.38:-.08)*bend*Math.sin((f.u-.45)/.55*Math.PI);if(f.u>=1){f.y=0;if(!f.lunge)f.pit=0;else o.cush=.24;o.step&&o.step(f.lunge?1:m);f.lunge=0}}
    else{f.y=0;if(f.pit)f.pit*=Math.exp(-dt*(f.k==='walk'?15:22))}
    let yt=cur[i+2]+o.wy;while(yt-f.yaw>Math.PI)f.yaw+=2*Math.PI;while(f.yaw-yt>Math.PI)f.yaw-=2*Math.PI;if(!wk&&m>.35&&o.fol<0&&!st.commit)yt=rear?yt:mix(yt,Math.abs(ph)>1.75?(s==='R'?-.35:.25):clamp(ph*.8,-1.1,1.1),m*.85);if(f.u<1||hopY>0)f.yaw+=(yt-f.yaw)*(1-Math.exp(-dt*14));else if(Math.abs(yt-f.yaw)>.5&&sp<.6)f.turn=1}
   if(!wg&&!air&&lunge&&!o.lg&&o.fol<0&&st.ttc<.33&&hopY<=0){const f=foot.R;if(f.u>=1||f.u<.6){o.lg=1;o.sideL=side?(st.C.x<0?-1:1):0;f.sx=f.x;f.sz=f.z;f.u=0;f.d=clamp(st.ttc-.04,.13,.28);f.h=.11;f.lunge=1}}
   const go=(s,k,d,ht)=>{const f=foot[s];f.sx=f.x;f.sz=f.z;f.u=0;f.turn=0;f.k=k;f.d=d;f.h=ht};
+  for(const s of'RL'){const f=foot[s];if(f.rf){f.rf=0;if(f.u>=1&&!air&&!wg&&hopY<=0&&o.fol<0&&!o.lg&&!f.lunge)go(s,f.k==='run'?'run':null,.15,.07)}}
   o.swing=foot.R.u<1||foot.L.u<1;
   if(!wg&&!air&&hopY<=0&&!(o.lg&&o.fol<0)){
    const along=s=>(foot[s].x-st.x)*dir[0]+(foot[s].z-st.z)*dir[1];
@@ -498,7 +505,7 @@ transformed+=uSw*cw+objectNormal*cw*length(uSw)*(${FO?'.07':'.22'}*sin(position.
     const done=rear&&o.sq&&!o.sq.length&&st.ttc!=null&&o.fol<0;if(rdy&&!done){let s,k,sc=0;if(o.sq&&o.sq.length&&st.ttc!=null&&o.fol<0){[s,k]=o.sq[0];sc=1}else if(run){s=act?(act==='R'?'L':'R'):along('R')<along('L')?'R':'L';k='run'}else{const last=act?foot[act].k:null;if(last==='lead'||!last&&along(ld)-along(tr)>.5){s=tr;k='close'}else{s=ld;k='lead'}}
      if(foot[s].u>=1&&!(lunge&&s==='R'&&o.fol<0&&st.ttc<.42)){if(sc)o.sq.shift();go(s,k,sc?o.sd:dur,k==='run'?.09+.035*sp:k==='lead'?.06+.01*sp:.05+.015*sp)}}
     // 支撑脚拖得太远就立刻跟上
-    for(const s of'RL')if(foot[s].u>=1&&along(s)<(done?-.95:-.72))go(s,run?'run':s===ld?'lead':'close',.15,.08)}
+    for(const s of'RL')if(foot[s].u>=1&&along(s)<-.72)go(s,run?'run':s===ld?'lead':'close',.15,.08)}
    else{const er=F.map(([s,i])=>{const f=foot[s];if(f.u<1)return-1;const[wx,wz]=want(i);return Math.hypot(wx-f.x,wz-f.z)+(f.turn?.25:0)}),q=er[0]>er[1]?0:1;if(er[q]>(plant?.09:.13)&&(foot[F[1-q][0]].u>=1||plant&&foot[F[1-q][0]].u>.35))go(F[q][0],null,plant?.13:er[q]>.35?.2:.22,plant?.05:.045)
     // 等球时脚下不停：前脚掌小碎步
     else if(st.C&&!rear&&!st.commit&&st.ttc>.4&&st.mode==='play'&&!o.swing&&o.fol<0){o.pat=(o.pat||0)+dt;if(o.pat>.12){o.pat=0;o.pf=o.pf==='R'?'L':'R';go(o.pf,null,.16,.035)}}}}
