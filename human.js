@@ -466,10 +466,10 @@ transformed+=uSw*cw+objectNormal*cw*length(uSw)*(${FO?'.07':'.22'}*sin(position.
   if(st.bid!==o.bid){o.bid=st.bid;o.sq=null;o.scd=0}
   if(!o.scd&&moving&&st.ttc!=null&&o.fol<0&&zone){o.scd=1;const bh=st.C&&st.C.x<-.1,d=dist;let q=[];
    if(front||side)q=bh?(d<1.5?[]:d<2.4?[['L','lead']]:[['R','run'],['L','run']]):d<1.1?[]:d<2.2?[['L','close']]:[['R','lead'],['L','close']];
-   else if(zone==='fore')q=d<.7?[['R','lead']]:d<1.9?[['R','lead'],['L','close'],['R','lead']]:[['R','lead'],['L','close'],['R','lead'],['L','close'],['R','lead']];
-   else if(zone==='head')q=d<.8?[['R','run']]:d<2.2?[['R','run'],['L','run'],['R','run']]:[['R','run'],['L','run'],['R','run'],['L','run'],['R','run']];
-   else if(zone==='bhr')q=d<1.4?[['L','lead'],['R','run']]:[['L','lead'],['R','run'],['L','run'],['R','run']];
-   o.sq=q;o.sd=q.length?clamp((Math.min(st.ttc,d/Math.max(sp,2.6)+.35)-(lunge?.3:.26))/q.length,.13,.25):0}
+   else if(zone==='fore')q=d<.9?[['R','lead']]:d<3.2?[['R','lead'],['L','close'],['R','lead']]:[['R','run'],['L','close'],['R','lead'],['L','close']];
+   else if(zone==='head')q=d<.8?[['R','run']]:d<3.2?[['R','run'],['L','run'],['R','run']]:[['R','run'],['L','run'],['R','run'],['L','run']];
+   else if(zone==='bhr')q=d<1.4?[['L','lead'],['R','run']]:[['L','lead'],['R','run'],['L','run']];
+   o.sq=q;o.sd=q.length?clamp((Math.min(st.ttc,d/Math.max(sp,2.6)+.35)-(lunge?.3:.26))/q.length,.13,rear?.36:.25):0}
   const crossNow=rear?dist>2.3:Math.abs(rh)<.55||(front?dist>1.1:dist>1.9&&sp>2.4);if(!o.swing)o.run=crossNow;
   const run=o.run,ld=rh>=0?'R':'L',tr=ld==='R'?'L':'R';
   if(!lunge||o.fol>=0)o.lg=0;o.gait=o.hop>0?'split':lunge&&o.lg?'lunge':!moving?'stand':run?'cross':'chasse';
@@ -495,13 +495,13 @@ transformed+=uSw*cw+objectNormal*cw*length(uSw)*(${FO?'.07':'.22'}*sin(position.
   if(!wg&&!air&&hopY<=0&&!(o.lg&&o.fol<0)){
    const along=s=>(foot[s].x-st.x)*dir[0]+(foot[s].z-st.z)*dir[1];
    if(moving){const a1=foot.R.u,b1=foot.L.u,act=a1<1&&(b1>=1||a1<=b1)?'R':b1<1?'L':null,rdy=!act||foot[act].u>(run?.86:foot[act].k==='close'?.8:.94);
-    if(rdy){let s,k,sc=0;if(o.sq&&o.sq.length&&st.ttc!=null&&o.fol<0){[s,k]=o.sq[0];sc=1}else if(run){s=act?(act==='R'?'L':'R'):along('R')<along('L')?'R':'L';k='run'}else{const last=act?foot[act].k:null;if(last==='lead'||!last&&along(ld)-along(tr)>.5){s=tr;k='close'}else{s=ld;k='lead'}}
+    const done=rear&&o.sq&&!o.sq.length&&st.ttc!=null&&o.fol<0;if(rdy&&!done){let s,k,sc=0;if(o.sq&&o.sq.length&&st.ttc!=null&&o.fol<0){[s,k]=o.sq[0];sc=1}else if(run){s=act?(act==='R'?'L':'R'):along('R')<along('L')?'R':'L';k='run'}else{const last=act?foot[act].k:null;if(last==='lead'||!last&&along(ld)-along(tr)>.5){s=tr;k='close'}else{s=ld;k='lead'}}
      if(foot[s].u>=1&&!(lunge&&s==='R'&&o.fol<0&&st.ttc<.42)){if(sc)o.sq.shift();go(s,k,sc?o.sd:dur,k==='run'?.09+.035*sp:k==='lead'?.06+.01*sp:.05+.015*sp)}}
     // 支撑脚拖得太远就立刻跟上
-    for(const s of'RL')if(foot[s].u>=1&&along(s)<-.72)go(s,run?'run':s===ld?'lead':'close',.15,.08)}
+    for(const s of'RL')if(foot[s].u>=1&&along(s)<(done?-.95:-.72))go(s,run?'run':s===ld?'lead':'close',.15,.08)}
    else{const er=F.map(([s,i])=>{const f=foot[s];if(f.u<1)return-1;const[wx,wz]=want(i);return Math.hypot(wx-f.x,wz-f.z)+(f.turn?.25:0)}),q=er[0]>er[1]?0:1;if(er[q]>(plant?.09:.13)&&(foot[F[1-q][0]].u>=1||plant&&foot[F[1-q][0]].u>.35))go(F[q][0],null,plant?.13:er[q]>.35?.2:.22,plant?.05:.045)
     // 等球时脚下不停：前脚掌小碎步
-    else if(st.C&&!st.commit&&st.ttc>.4&&st.mode==='play'&&!o.swing&&o.fol<0){o.pat=(o.pat||0)+dt;if(o.pat>.12){o.pat=0;o.pf=o.pf==='R'?'L':'R';go(o.pf,null,.16,.035)}}}}
+    else if(st.C&&!rear&&!st.commit&&st.ttc>.4&&st.mode==='play'&&!o.swing&&o.fol<0){o.pat=(o.pat||0)+dt;if(o.pat>.12){o.pat=0;o.pf=o.pf==='R'?'L':'R';go(o.pf,null,.16,.035)}}}}
   for(const s of'RL'){const f=foot[s];f.lx=f.x-st.x;f.lz=f.z-st.z;if(hopY>0)f.y=Math.max(f.y,hopY)}
   // 迈步时重心随之起伏
   {const a=foot.R.u<1?Math.sin(foot.R.u*Math.PI):0,b=foot.L.u<1?Math.sin(foot.L.u*Math.PI):0;o.bob=mix(o.bob||0,wk?0:(run?(a+b)*.05-.03:(foot.R.k==='close'&&foot.R.u<1||foot.L.k==='close'&&foot.L.u<1?(a+b)*.085:-(a+b)*.05)-.02)*m,1-Math.exp(-dt*25))}
